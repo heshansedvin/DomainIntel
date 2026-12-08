@@ -20,6 +20,7 @@ DomainIntel
 │   │   ├── main.tsx
 │   │   └── styles.css
 │   ├── index.html
+│   ├── package-lock.json
 │   ├── package.json
 │   ├── postcss.config.js
 │   ├── tailwind.config.js
