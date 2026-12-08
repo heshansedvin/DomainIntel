@@ -18,7 +18,9 @@ DomainIntel
 │   ├── src
 │   │   ├── App.tsx
 │   │   ├── main.tsx
-│   │   └── styles.css
+│   │   ├── styles.css
+│   │   ├── styles.css.d.ts
+│   │   └── vite-env.d.ts
 │   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json
@@ -27,7 +29,9 @@ DomainIntel
 │   ├── tsconfig.app.json
 │   ├── tsconfig.json
 │   ├── tsconfig.node.json
+│   ├── tsconfig.tsbuildinfo
 │   └── vite.config.ts
 ├── package-lock.json
+├── package.json
 └── README.md
 ```
