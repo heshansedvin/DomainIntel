@@ -5,6 +5,10 @@ DomainIntel
 ├── backend
 │   └── requirements.txt
 └── frontend
+    ├── src
+    │   ├── App.tsx
+    │   ├── main.tsx
+    │   └── styles.css
     ├── index.html
     ├── package.json
     ├── postcss.config.js
