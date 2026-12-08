@@ -1,0 +1,40 @@
+[
+  {
+    "role": "user",
+    "content": "You are a senior full-stack developer and cybersecurity software architect.\n\nBuild a professional web-based Domain Intelligence platform named DomainIntel.\n\nPROJECT OBJECTIVE:\nCreate a modern domain intelligence platform for analyzing publicly available domain, DNS, WHOIS, SSL/TLS, certificate transparency, and IP/ASN information.\n\nTECHNOLOGY STACK:\n\nFrontend:\n\n- React\n- TypeScript\n- Vite\n- Tailwind CSS\n- Recharts\n- Lucide Icons\n\nBackend:\n\n- Python\n- FastAPI\n- dnspython\n- python-whois\n- PostgreSQL\n\nDESIGN:\n\n- Professional cybersecurity dashboard.\n- Dark navy interface.\n- Neon green accent colors.\n- Responsive sidebar.\n- Modern cards and data tables.\n- Interactive charts.\n- Professional loading and error states.\n\nCORE MODULES:\n\n1. Dashboard\n   \n   - Domain analysis overview.\n   - Recent searches.\n   - DNS statistics.\n   - Certificate statistics.\n\n2. Domain Intelligence\n   \n   - Domain validation.\n   - Domain resolution.\n   - IP address information.\n   - Nameserver information.\n\n3. DNS Intelligence\n   \n   - A\n   - AAAA\n   - MX\n   - NS\n   - TXT\n   - CNAME\n   - SOA\n\n4. WHOIS Intelligence\n   \n   - Registrar.\n   - Creation date.\n   - Expiration date.\n   - Updated date.\n   - Domain status.\n   - Nameservers.\n\n5. SSL/TLS Intelligence\n   \n   - Certificate issuer.\n   - Subject.\n   - Validity dates.\n   - SAN entries.\n   - Expiration status.\n   - TLS connection information.\n\n6. Certificate Transparency\n   \n   - Search publicly available certificate records.\n   - Display certificate metadata.\n   - Use legitimate public CT data sources.\n\n7. IP Intelligence\n   \n   - IP address.\n   - ASN.\n   - ISP.\n   - Hosting organization.\n   - Geographic information where publicly available.\n\n8. Reports\n   \n   - JSON export.\n   - CSV export.\n   - PDF export.\n\nSECURITY REQUIREMENTS:\n\n- Only perform passive reconnaissance and publicly available information collection.\n- Do not implement exploitation, credential attacks, stealth scanning, or unauthorized access.\n- Validate and sanitize all domain inputs.\n- Implement rate limiting.\n- Set request timeouts.\n- Protect against SSRF and DNS rebinding.\n- Do not allow arbitrary internal or private network address lookups.\n- Keep API keys in environment variables.\n- Never expose secrets in frontend code.\n\nDEVELOPMENT REQUIREMENTS:\n\n- Create a clean and modular project structure.\n- Separate frontend and backend.\n- Implement reusable React components.\n- Create REST API endpoints.\n- Add input validation and error handling.\n- Include README.md.\n- Include .env.example.\n- Include requirements.txt.\n- Include frontend package.json.\n- Write backend unit tests.\n- Ensure the frontend and backend work together.\n\nIMPORTANT:\nBuild this project in phases.\n\nPhase 1: Project setup and dashboard UI.\nPhase 2: DNS and WHOIS modules.\nPhase 3: SSL/TLS and certificate intelligence.\nPhase 4: IP intelligence and reports.\nPhase 5: Testing, security review, and documentation.\n\nStart by inspecting the workspace, creating the project structure, and implementing Phase 1.\n\nDo not leave placeholder buttons for features claimed as complete. Test every implemented feature before marking it complete."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_05a45b03e6fe4b578ae08d954e984385",
+        "type": "function",
+        "function": {
+          "name": "batch_search",
+          "arguments": "{\"Queries\": [{\"query\": \"vite\", \"SearchPath\": \".\", \"CaseInsensitive\": true}, {\"query\": \"package.json\", \"SearchPath\": \".\", \"CaseInsensitive\": true}, {\"query\": \"src\", \"SearchPath\": \".\", \"CaseInsensitive\": true}, {\"query\": \"architecture.md\", \"SearchPath\": \".\", \"CaseInsensitive\": true}], \"SearchPath\": \".\", \"CaseInsensitive\": true}"
+        }
+      },
+      {
+        "id": "call_10e53dfd289b4019aea5c10197966461",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"filePath\": \".regz-code/architecture.md\", \"AbsolutePath\": \".regz-code/architecture.md\", \"start_line\": 1, \"end_line\": 400, \"StartLine\": 1, \"EndLine\": 400, \"query\": \"\", \"symbol\": \"\", \"context_lines\": 24}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_05a45b03e6fe4b578ae08d954e984385",
+    "name": "batch_search",
+    "content": "--- vite ---\n.regz-code/chat/sessions/7f214dff-e00f-4b22-9e9e-c264928cedd1/chunk.json:4:    \"content\": \"You are a senior full-stack developer and cybersecurity software architect.\\n\\nBuild a professional web-based Domain Intelligence platform named DomainIntel.\\n\\nPROJECT OBJECTIVE:\\nCreate a modern domain intelligence platfor\n\n--- package.json ---\n.regz-code/chat/sessions/7f214dff-e00f-4b22-9e9e-c264928cedd1/chunk.json:4:    \"content\": \"You are a senior full-stack developer and cybersecurity software architect.\\n\\nBuild a professional web-based Domain Intelligence platform named DomainIntel.\\n\\nPROJECT OBJECTIVE:\\nCreate a modern domain intelligence platfor\n\n--- src ---\nNo matches found.\n\n--- architecture.md ---\n.regz-code/README.md:7:- `architecture.md`: Automatically generated map of the codebase."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_10e53dfd289b4019aea5c10197966461",
+    "name": "read_file",
+    "content": "[File has 6 lines. Showing requested lines 1-6:]\n\n# Project Architecture\n\n```\nDomainIntel\n```\n"
+  }
+]
