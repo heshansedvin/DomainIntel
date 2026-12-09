@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useAuth } from './auth/AuthContext'
 import { Activity, AlertTriangle, ArrowUpRight, BarChart3, Bell, BookOpen, CheckCircle2, ChevronDown, CircleHelp, Clock3, Database, Globe2, KeyRound, LayoutDashboard, LifeBuoy, LockKeyhole, Menu, Network, Plus, Search, Server, Settings, ShieldCheck, SlidersHorizontal, Sparkles, TerminalSquare, X } from 'lucide-react'
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
@@ -12,6 +13,7 @@ const chartData = [{ name: 'Mon', lookups: 68 }, { name: 'Tue', lookups: 84 }, {
 const recentSearches = [{ domain: 'example.com', type: 'Domain intelligence', time: '2 min ago', status: 'Complete' }, { domain: 'cloudflare.com', type: 'DNS intelligence', time: '18 min ago', status: 'Complete' }, { domain: 'stripe.com', type: 'SSL / TLS', time: '1 hr ago', status: 'Complete' }, { domain: 'openai.com', type: 'Domain intelligence', time: '3 hrs ago', status: 'Complete' }]
 
 function App() {
+  const { user, logout } = useAuth()
   const [active, setActive] = useState('Overview')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -42,7 +44,7 @@ function App() {
       <div className="sidebar-bottom"><div className="nav-label">SYSTEM</div><button className="nav-item"><Settings size={17} />Settings</button><button className="nav-item"><CircleHelp size={17} />Documentation</button><div className="system-status"><span className="status-dot" />All systems operational</div></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><button className="icon-button menu-button" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button><div className="breadcrumbs"><span>Workspace</span><span>/</span><b>{pageTitle}</b></div><div className="top-actions"><button className="icon-button" aria-label="Notifications"><Bell size={18} /><i /></button><div className="top-avatar">JD</div><ChevronDown size={15} /></div></header>
+      <header className="topbar"><button className="icon-button menu-button" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button><div className="breadcrumbs"><span>Workspace</span><span>/</span><b>{pageTitle}</b></div><div className="top-actions"><button className="icon-button" aria-label="Notifications"><Bell size={18} /><i /></button><div className="top-avatar">{user?.avatar_url ? <img src={user.avatar_url} alt="" /> : (user?.username?.slice(0, 2).toUpperCase() || 'DI')}</div><span className="text-xs text-slate-300">{user?.username}</span><button className="icon-button" onClick={logout} aria-label="Log out" title="Log out"><KeyRound size={16} /></button><ChevronDown size={15} /></div></header>
       <div className="content-wrap"><div className="page-heading"><div><div className="eyebrow"><span className="pulse" />PASSIVE RECONNAISSANCE</div><h1>{pageTitle}</h1><p>Monitor and investigate your external attack surface.</p></div><button className="button secondary" onClick={() => setNotice('Documentation is available from the sidebar.') }><BookOpen size={16} />Documentation</button></div>
         {notice && <div className="notice"><CheckCircle2 size={17} /><span>{notice}</span><button onClick={() => setNotice('')}><X size={15} /></button></div>}
         <section className="search-panel"><div className="search-copy"><div className="search-icon"><Search size={21} /></div><div><h2>Start a new investigation</h2><p>Enter a domain to collect publicly available intelligence.</p></div></div><div className="search-row"><div className="input-wrap"><Globe2 size={17} /><input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === 'Enter' && runSearch()} placeholder="e.g. example.com" aria-label="Domain"/><span>.com</span></div><button className="button primary" onClick={runSearch} disabled={loading}>{loading ? <><Activity size={16} />Connecting…</> : <><Sparkles size={16} />Analyze domain</>}</button></div>{lastSearch && <div className="search-result"><span>Last queued domain</span><b>{lastSearch}</b><span className="result-tag"><CheckCircle2 size={13} /> Ready</span></div>}</section>
