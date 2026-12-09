@@ -26,6 +26,10 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+## GitHub OAuth setup
+
+Create a GitHub OAuth App with callback URL `http://localhost:8000/api/v1/auth/github/callback`. Copy its client ID and secret into a local `.env` based on `.env.example`, and set a long random `SESSION_SECRET`. Start PostgreSQL, then apply `backend/migrations/001_auth.sql` (the API also safely creates the auth tables on callback). The frontend uses HttpOnly cookies and never stores tokens in localStorage.
+
 ## Test the API
 
 ```bash
@@ -33,4 +37,4 @@ cd backend
 pytest
 ```
 
-All collection is designed to remain passive and limited to publicly available information. Future phases will add DNS, WHOIS, TLS, CT, IP intelligence, persistence, rate limiting, SSRF protections, and report generation behind the validated API boundary.
+Authentication endpoints are `/api/v1/auth/github/login`, `/api/v1/auth/github/callback`, `/api/v1/auth/me`, and `/api/v1/auth/logout`. Health checks remain public; investigation endpoints require a valid session. Real GitHub OAuth requires configured credentials and a reachable PostgreSQL instance, so it cannot be truthfully verified in this environment without those credentials. All collection is designed to remain passive and limited to publicly available information.
