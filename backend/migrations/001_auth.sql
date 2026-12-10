@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
   id BIGSERIAL PRIMARY KEY,
-  github_id TEXT NOT NULL UNIQUE,
+  github_id TEXT UNIQUE,
   username TEXT NOT NULL,
   email TEXT,
   avatar_url TEXT,
