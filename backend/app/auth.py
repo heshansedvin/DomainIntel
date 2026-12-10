@@ -1,9 +1,93 @@
-"""GitHub OAuth authentication with hashed, database-backed sessions."""
+"""Native password authentication with hashed, database-backed sessions."""
 from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
 
 import hashlib
 import hmac
 import secrets
+import re
+
+from pydantic import BaseModel, EmailStr, Field
+from .authentication import hash_password, verify_password
+
+class Credentials(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=12, max_length=128)
+
+class Registration(Credentials):
+    username: str = Field(min_length=3, max_length=40, pattern=r"^[a-zA-Z0-9_-]+$")
+
+
+def _ensure_native_schema(conn) -> None:
+    conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT")
+
+
+def _create_session(conn, user_id: int, response: Response):
+    raw = secrets.token_urlsafe(48)
+    expiry = datetime.now(timezone.utc) + timedelta(days=SESSION_DAYS)
+    conn.execute("INSERT INTO sessions (user_id, session_token_hash, expires_at) VALUES (%s,%s,%s)", (user_id, _hash(raw), expiry))
+    _cookie(response, raw, expiry)
+
+
+@router.post("/register", status_code=201)
+def register(payload: Registration, response: Response):
+    _ensure_schema()
+    try:
+        with _db() as conn:
+            _ensure_native_schema(conn)
+            row = conn.execute("INSERT INTO users (github_id, username, email, password_hash) VALUES (%s,%s,%s,%s) RETURNING id,username,email,avatar_url", ("native:" + payload.email.lower(), payload.username, payload.email.lower(), hash_password(payload.password))).fetchone()
+            _create_session(conn, row[0], response)
+    except Exception as exc:
+        if getattr(exc, "sqlstate", None) == "23505":
+            raise HTTPException(status_code=409, detail="An account with this email or username already exists") from exc
+        raise HTTPException(status_code=503, detail="Authentication database unavailable") from exc
+    return {"id": row[0], "username": row[1], "email": row[2], "avatar_url": row[3]}
+
+
+@router.post("/login")
+def native_login(payload: Credentials, response: Response):
+    _ensure_schema()
+    try:
+        with _db() as conn:
+            _ensure_native_schema(conn)
+            row = conn.execute("SELECT id,username,email,avatar_url,password_hash FROM users WHERE email=%s", (payload.email.lower(),)).fetchone()
+            if not row or not row[4] or not verify_password(payload.password, row[4]):
+                raise HTTPException(status_code=401, detail="Invalid email or password")
+            _create_session(conn, row[0], response)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Authentication database unavailable") from exc
+    return {"id": row[0], "username": row[1], "email": row[2], "avatar_url": row[3]}
+
+
+@router.post("/forgot-password", status_code=501)
+def forgot_password(payload: Credentials):
+    raise HTTPException(status_code=501, detail="Password reset delivery is not configured")
+
+
+@router.post("/reset-password", status_code=501)
+def reset_password():
+    raise HTTPException(status_code=501, detail="Password reset delivery is not configured")
+
+
+
+import secrets as _native_secrets
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlencode
+
+import httpx
+from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
+from fastapi.responses import RedirectResponse
+
+router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
+SESSION_COOKIE = "domainintel_session"
+STATE_COOKIE = "domainintel_oauth_state"
+SESSION_DAYS = 7
+
+
 
 from .config import env, oauth_configuration_errors as _oauth_configuration_errors
 
