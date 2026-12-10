@@ -11,6 +11,7 @@ DomainIntel
 │   │   │   └── main.cpython-312.pyc
 │   │   ├── __init__.py
 │   │   ├── auth.py
+│   │   ├── authentication.py
 │   │   ├── config.py
 │   │   └── main.py
 │   ├── migrations
