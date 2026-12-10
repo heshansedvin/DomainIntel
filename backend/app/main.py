@@ -3,10 +3,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 import re
 from .auth import router as auth_router, current_user
+from .config import cors_origins, log_startup_configuration
 
 app = FastAPI(title="DomainIntel API", version="0.1.0")
+
+@app.on_event("startup")
+def validate_runtime_configuration() -> None:
+    # Configuration problems are reported clearly without preventing /health from working.
+    log_startup_configuration()
+
 app.include_router(auth_router)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 class DomainRequest(BaseModel):
     domain: str
