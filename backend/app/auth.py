@@ -2,15 +2,21 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
+from urllib.parse import urlencode
 
 import hashlib
 import hmac
 import secrets
-import re
 
 from pydantic import BaseModel, EmailStr, Field
 from .authentication import hash_password, verify_password
+from .config import env
+from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
+from fastapi.responses import RedirectResponse
+
+router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
+SESSION_COOKIE = "domainintel_session"
+SESSION_DAYS = 7
 
 class Credentials(BaseModel):
     email: EmailStr
@@ -73,35 +79,6 @@ def reset_password():
     raise HTTPException(status_code=501, detail="Password reset delivery is not configured")
 
 
-
-import secrets as _native_secrets
-from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
-
-import httpx
-from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
-from fastapi.responses import RedirectResponse
-
-router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
-SESSION_COOKIE = "domainintel_session"
-STATE_COOKIE = "domainintel_oauth_state"
-SESSION_DAYS = 7
-
-
-
-from .config import env, oauth_configuration_errors as _oauth_configuration_errors
-
-from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
-
-import httpx
-from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
-from fastapi.responses import RedirectResponse
-
-router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
-SESSION_COOKIE = "domainintel_session"
-STATE_COOKIE = "domainintel_oauth_state"
-SESSION_DAYS = 7
 
 
 def _env(name: str, default: str = "") -> str:
