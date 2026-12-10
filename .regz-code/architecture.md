@@ -15,7 +15,8 @@ DomainIntel
 │   │   ├── config.py
 │   │   └── main.py
 │   ├── migrations
-│   │   └── 001_auth.sql
+│   │   ├── 001_auth.sql
+│   │   └── 002_native_auth.sql
 │   ├── tests
 │   │   ├── __pycache__
 │   │   │   └── test_main.cpython-312-pytest-8.4.2.pyc
