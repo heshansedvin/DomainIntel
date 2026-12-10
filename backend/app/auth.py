@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import os
 import secrets
+
+from .config import env, oauth_configuration_errors as _oauth_configuration_errors
+
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
@@ -19,11 +21,11 @@ SESSION_DAYS = 7
 
 
 def _env(name: str, default: str = "") -> str:
-    return os.getenv(name, default).strip()
+    return env(name, default)
 
 
 def _hash(value: str) -> str:
-    return hmac.new(_env("SESSION_SECRET", "development-only-change-me").encode(), value.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(_env("SESSION_SECRET").encode(), value.encode(), hashlib.sha256).hexdigest()
 
 
 def _db():
@@ -58,7 +60,7 @@ def _github_login_url(state: str) -> str:
 
 @router.get("/github/login")
 def github_login(response: Response):
-    if not _env("GITHUB_CLIENT_ID") or not _env("GITHUB_CLIENT_SECRET"):
+    if _oauth_configuration_errors():
         raise HTTPException(status_code=503, detail="GitHub OAuth is not configured")
     state = secrets.token_urlsafe(32)
     response = RedirectResponse(_github_login_url(state), status_code=status.HTTP_307_TEMPORARY_REDIRECT)
@@ -68,10 +70,12 @@ def github_login(response: Response):
 
 @router.get("/github/callback")
 async def github_callback(code: str = Query(...), state: str = Query(...), domainintel_oauth_state: str | None = Cookie(default=None)):
+    if _oauth_configuration_errors():
+        raise HTTPException(status_code=503, detail="GitHub OAuth is not configured")
     if not domainintel_oauth_state or not hmac.compare_digest(state, domainintel_oauth_state):
         raise HTTPException(status_code=400, detail="Invalid OAuth state")
     async with httpx.AsyncClient(timeout=10.0) as client:
-        token_response = await client.post("https://github.com/login/oauth/access_token", data={"client_id": _env("GITHUB_CLIENT_ID"), "client_secret": _env("GITHUB_CLIENT_SECRET"), "code": code, "redirect_uri": _env("GITHUB_CALLBACK_URL")}, headers={"Accept": "application/json"})
+        token_response = await client.post("https://github.com/login/oauth/access_token", data={"client_id": _env("GITHUB_CLIENT_ID"), "client_secret": _env("GITHUB_CLIENT_SECRET"), "code": code, "redirect_uri": _env("GITHUB_CALLBACK_URL", "http://localhost:8000/api/v1/auth/github/callback")}, headers={"Accept": "application/json"})
         if token_response.status_code != 200 or not token_response.json().get("access_token"):
             raise HTTPException(status_code=400, detail="GitHub authorization failed")
         access_token = token_response.json()["access_token"]
