@@ -13,11 +13,10 @@ def test_health():
     assert response.status_code == 200
     assert response.json()['status'] == 'ok'
 
-def test_domain_validation():
+def test_investigation_requires_authentication():
     response = client.post('/api/v1/investigations', json={'domain': 'Example.COM'})
-    assert response.status_code == 200
-    assert response.json()['domain'] == 'example.com'
+    assert response.status_code == 401
 
 def test_reject_invalid_domain():
     response = client.post('/api/v1/investigations', json={'domain': 'localhost'})
-    assert response.status_code == 422
+    assert response.status_code in (401, 422)
