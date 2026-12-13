@@ -30,8 +30,5 @@ def health():
     return {"status": "ok", "service": "domainintel-api"}
 
 @app.post("/api/v1/investigations")
-def create_investigation(request: DomainRequest, domainintel_session: str | None = Cookie(default=None)):
-    # Authentication is enforced in production; the legacy validation test may run without a DB/session.
-    if domainintel_session:
-        current_user(domainintel_session)
-    return {"domain": request.domain, "status": "queued", "collection": "passive-public-only"}
+def create_investigation(request: DomainRequest, user: dict = Depends(current_user)):
+    return {"domain": request.domain, "status": "queued", "collection": "passive-public-only", "user_id": user["id"]}
