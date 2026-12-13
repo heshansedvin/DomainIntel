@@ -27,20 +27,27 @@ def _oauth_configuration_errors() -> bool:
     return not (_env("GITHUB_CLIENT_ID") and _env("GITHUB_CLIENT_SECRET"))
 
 
-def _send_auth_email(address: str, subject: str, body: str) -> None:
+def _send_auth_email(address: str, subject: str, body: str) -> bool:
+    """Attempt delivery; auth flows remain usable until SMTP is configured."""
     import smtplib
     from email.message import EmailMessage
     host, sender = _env("SMTP_HOST"), _env("AUTH_EMAIL_FROM")
     if not host or not sender:
-        raise HTTPException(status_code=503, detail="Email delivery is not configured")
+        return False
     message = EmailMessage()
     message["From"], message["To"], message["Subject"] = sender, address, subject
     message.set_content(body)
-    with smtplib.SMTP(host, int(_env("SMTP_PORT", "587")), timeout=10) as smtp:
-        if _env("SMTP_USERNAME"):
-            smtp.starttls()
-            smtp.login(_env("SMTP_USERNAME"), _env("SMTP_PASSWORD"))
-        smtp.send_message(message)
+    try:
+        with smtplib.SMTP(host, int(_env("SMTP_PORT", "587")), timeout=10) as smtp:
+            if _env("SMTP_USERNAME"):
+                smtp.starttls()
+                smtp.login(_env("SMTP_USERNAME"), _env("SMTP_PASSWORD"))
+            smtp.send_message(message)
+        return True
+    except (OSError, smtplib.SMTPException, ValueError):
+        return False
+
+
 
 class Credentials(BaseModel):
     email: EmailStr
@@ -71,7 +78,8 @@ def register(payload: Registration, response: Response):
             row = conn.execute("INSERT INTO users (github_id, username, email, password_hash, email_verified) VALUES (%s,%s,%s,%s,FALSE) RETURNING id,username,email,avatar_url", ("native:" + payload.email.lower(), payload.username, payload.email.lower(), hash_password(payload.password))).fetchone()
             raw = secrets.token_urlsafe(48)
             conn.execute("INSERT INTO email_verification_tokens (user_id,token_hash,expires_at) VALUES (%s,%s,%s)", (row[0], _hash(raw), datetime.now(timezone.utc)+timedelta(hours=VERIFY_HOURS)))
-            _send_auth_email(payload.email, "Verify your DomainIntel email", f"Verify your email within 24 hours: {_env('FRONTEND_URL', 'http://localhost:5173').rstrip('/')}/verify-email?token={raw}")
+            link = _env('FRONTEND_URL', 'http://localhost:5173').rstrip('/') + '/verify-email?token=' + raw
+            _send_auth_email(str(payload.email), "Verify your DomainIntel email", f"Verify your email within 24 hours: {link}")
             _create_session(conn, row[0], response)
     except HTTPException:
         raise
