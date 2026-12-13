@@ -11099,5 +11099,89 @@
   {
     "role": "assistant",
     "content": "## Backend stabilization report\n\n1. **Files changed**\n   - `backend/app/main.py`: Investigation creation now requires the existing `current_user` dependency and includes the authenticated user’s ID in its response.\n   - `backend/app/auth.py`: SMTP sender configuration now reads `SMTP_FROM`.\n   - `.env.example`: Documents `SMTP_FROM` and that SMTP is used for verification and recovery email.\n   - `backend/tests/test_main.py`: Replaced the test that expected unauthenticated creation with a test requiring HTTP 401.\n\n2. **Backend tests**\n   - The first test run failed during collection because the active Python environment is missing `passlib` (`ModuleNotFoundError`).\n   - I attempted to install `backend/requirements.txt`; the command timed out after 30 seconds. A subsequent install attempt used the wrong working-directory assumption and failed to find `requirements.txt`.\n   - Tests were rerun but still fail at collection due to missing `passlib`. **No tests passed.**\n\n3. **Authentication and ownership**\n   - Code inspection confirms investigation creation now calls the existing session-backed `current_user` dependency.\n   - **Ownership isolation is not implemented or verified.** The current endpoint only creates/returns a response; there are no investigation read, update, or delete routes or persistence visible in `backend/app/main.py`. The response includes `user_id`, but that does not establish ownership enforcement. No cross-user tests were added because there is no such access behavior to test in the inspected endpoint.\n   - The test changes could not be executed due to the dependency failure.\n\n4. **SMTP configuration**\n   - The application reads `SMTP_FROM`, and `.env.example` now documents that same variable. No secret values were printed.\n   - SMTP delivery was not tested.\n\n5. **Remaining issues**\n   - The backend environment needs a successful installation of `backend/requirements.txt` before tests can run.\n   - Investigation data persistence and user-scoped access routes are absent from the inspected implementation, so cross-user data isolation cannot be assessed or established by this focused change.\n   - Migration application status and frontend/generated-file hygiene were not verified in this continuation.\n\n6. **Git working tree**\n   - I did not inspect Git status in this continuation, so I cannot report the current working tree or confirm the full set of changes. I did not reset or discard changes."
+  },
+  {
+    "role": "user",
+    "content": "DomainIntel — Backend Environment Recovery\n\nDo not modify application features or rewrite authentication code.\n\nThe backend tests cannot run because `passlib` is missing from the active Python environment.\n\nPlease:\n\n1. Inspect the actual Python executable and virtual environment used by this project.\n2. Inspect `backend/requirements.txt`.\n3. Determine whether `backend/venv` or `.venv` already exists. Do not create duplicate environments unnecessarily.\n4. Install the backend requirements into the correct environment.\n5. If installation fails or times out, identify the exact package and error. Do not silently skip dependencies.\n6. Verify that `passlib` and the Argon2 password-hashing backend can be imported.\n7. Run backend tests using the verified Python environment.\n8. Report the exact commands used and their results.\n\nConstraints:\n- Do not change application source code for this task.\n- Do not remove or downgrade dependencies without explaining why.\n- Do not expose `.env` secrets.\n- Do not reset Git or discard existing changes.\n\nFinish with a clear report showing the Python environment, dependency installation status, and test results."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_85304c39c1a94f3699d32e7f829947ae",
+        "type": "function",
+        "function": {
+          "name": "batch_search",
+          "arguments": "{\"Queries\":[{\"query\":\"requirements.txt\",\"SearchPath\":\"backend\",\"CaseInsensitive\":false},{\"query\":\"passlib\",\"SearchPath\":\"backend\",\"CaseInsensitive\":false},{\"query\":\"pytest\",\"SearchPath\":\"backend\",\"CaseInsensitive\":false}],\"SearchPath\":\"backend\",\"CaseInsensitive\":false}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_85304c39c1a94f3699d32e7f829947ae",
+    "name": "batch_search",
+    "content": "--- requirements.txt ---\nNo matches found.\n\n--- passlib ---\napp/authentication.py:2:from passlib.context import CryptContext\nrequirements.txt:8:passlib[argon2]==1.7.4\n\n--- pytest ---\n.pytest_cache/.gitignore:1:# Created by pytest automatically.\n.pytest_cache/CACHEDIR.TAG:2:# This file is a cache directory tag created by pytest.\n.pytest_cache/README.md:1:# pytest cache directory #\n.pytest_cache/README.md:3:This directory contains data from the pytest's cache plugin,\n.pytest_cache/README.md:8:See [the docs](https://docs.pytest.org/en/stable/how-to/cache.html) for more information.\nrequirements.txt:11:pytest==8.3.4"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_e7fe8cfe8208420d864ad85e8ab5eeac",
+        "type": "function",
+        "function": {
+          "name": "batch_read_files",
+          "arguments": "{\"Files\":[{\"filePath\":\"backend/requirements.txt\",\"start_line\":1,\"end_line\":100,\"query\":\"\",\"context_lines\":4},{\"filePath\":\"backend/app/authentication.py\",\"start_line\":1,\"end_line\":150,\"query\":\"\",\"context_lines\":4}]}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_e7fe8cfe8208420d864ad85e8ab5eeac",
+    "name": "batch_read_files",
+    "content": "--- backend/requirements.txt ---\n[File has 14 lines. Showing requested lines 1-14:]\n\nfastapi==0.115.6\nuvicorn[standard]==0.34.0\ndnspython==2.7.0\npython-whois==0.9.5\npsycopg[binary]==3.2.3\npydantic-settings==2.7.1\npython-dotenv==1.0.1\npasslib[argon2]==1.7.4\nemail-validator==2.2.0\nslowapi==0.1.9\npytest==8.3.4\nhttpx==0.28.1\n\n\n\n--- backend/app/authentication.py ---\n[File has 16 lines. Showing requested lines 1-16:]\n\n\"\"\"Password authentication helpers for DomainIntel.\"\"\"\nfrom passlib.context import CryptContext\n\n_passwords = CryptContext(schemes=[\"argon2\"], deprecated=\"auto\")\n\n\ndef hash_password(password: str) -> str:\n    return _passwords.hash(password)\n\n\ndef verify_password(password: str, password_hash: str) -> bool:\n    try:\n        return _passwords.verify(password, password_hash)\n    except (ValueError, TypeError):\n        return False\n"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_6e3361b0dc8b4ff4b54ea09a704c0335",
+        "type": "function",
+        "function": {
+          "name": "run_command",
+          "arguments": "{\"command\":\"python -c \\\"import sys, os; print('executable:', sys.executable); print('prefix:', sys.prefix); print('base_prefix:', sys.base_prefix); print('cwd:', os.getcwd())\\\" && python -c \\\"import importlib.util as u; print('passlib:', bool(u.find_spec('passlib'))); print('argon2:', bool(u.find_spec('argon2')))\\\" && python -c \\\"import os; print('backend/venv:', os.path.isdir('backend/venv')); print('.venv:', os.path.isdir('.venv')); print('backend/.venv:', os.path.isdir('backend/.venv'))\\\"\",\"CommandLine\":\"python -c \\\"import sys, os; print('executable:', sys.executable); print('prefix:', sys.prefix); print('base_prefix:', sys.base_prefix); print('cwd:', os.getcwd())\\\" && python -c \\\"import importlib.util as u; print('passlib:', bool(u.find_spec('passlib'))); print('argon2:', bool(u.find_spec('argon2')))\\\" && python -c \\\"import os; print('backend/venv:', os.path.isdir('backend/venv')); print('.venv:', os.path.isdir('.venv')); print('backend/.venv:', os.path.isdir('backend/.venv'))\\\"\",\"Cwd\":\".\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_6e3361b0dc8b4ff4b54ea09a704c0335",
+    "name": "run_command",
+    "content": "executable: C:\\Users\\Zero\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\r\nprefix: C:\\Users\\Zero\\AppData\\Local\\Programs\\Python\\Python312\r\nbase_prefix: C:\\Users\\Zero\\AppData\\Local\\Programs\\Python\\Python312\r\ncwd: C:\\Users\\Zero\\Documents\\GitHub\\DomainIntel\r\npasslib: False\r\nargon2: False\r\nbackend/venv: False\r\n.venv: False\r\nbackend/.venv: False"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_62a029264d5a43d4b1206abc420cbd98",
+        "type": "function",
+        "function": {
+          "name": "run_command",
+          "arguments": "{\"command\":\"python -m pip install -r backend/requirements.txt\",\"CommandLine\":\"python -m pip install -r backend/requirements.txt\",\"Cwd\":\".\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_62a029264d5a43d4b1206abc420cbd98",
+    "name": "run_command",
+    "content": "Error: Command timed out after 30 seconds: \"python -m pip install -r backend/requirements.txt\". Do not run long-running or interactive commands via run_command."
   }
 ]
