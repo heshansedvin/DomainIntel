@@ -31,7 +31,7 @@ def _send_auth_email(address: str, subject: str, body: str) -> bool:
     """Attempt delivery; auth flows remain usable until SMTP is configured."""
     import smtplib
     from email.message import EmailMessage
-    host, sender = _env("SMTP_HOST"), _env("AUTH_EMAIL_FROM")
+    host, sender = _env("SMTP_HOST"), _env("SMTP_FROM")
     if not host or not sender:
         return False
     message = EmailMessage()
