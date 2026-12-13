@@ -13,10 +13,34 @@ from .authentication import hash_password, verify_password
 from .config import env
 from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
 from fastapi.responses import RedirectResponse
+import httpx
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 SESSION_COOKIE = "domainintel_session"
+STATE_COOKIE = "domainintel_oauth_state"
 SESSION_DAYS = 7
+RESET_MINUTES = 30
+VERIFY_HOURS = 24
+
+
+def _oauth_configuration_errors() -> bool:
+    return not (_env("GITHUB_CLIENT_ID") and _env("GITHUB_CLIENT_SECRET"))
+
+
+def _send_auth_email(address: str, subject: str, body: str) -> None:
+    import smtplib
+    from email.message import EmailMessage
+    host, sender = _env("SMTP_HOST"), _env("AUTH_EMAIL_FROM")
+    if not host or not sender:
+        raise HTTPException(status_code=503, detail="Email delivery is not configured")
+    message = EmailMessage()
+    message["From"], message["To"], message["Subject"] = sender, address, subject
+    message.set_content(body)
+    with smtplib.SMTP(host, int(_env("SMTP_PORT", "587")), timeout=10) as smtp:
+        if _env("SMTP_USERNAME"):
+            smtp.starttls()
+            smtp.login(_env("SMTP_USERNAME"), _env("SMTP_PASSWORD"))
+        smtp.send_message(message)
 
 class Credentials(BaseModel):
     email: EmailStr
@@ -28,6 +52,7 @@ class Registration(Credentials):
 
 def _ensure_native_schema(conn) -> None:
     conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT")
+    conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE")
 
 
 def _create_session(conn, user_id: int, response: Response):
@@ -43,8 +68,13 @@ def register(payload: Registration, response: Response):
     try:
         with _db() as conn:
             _ensure_native_schema(conn)
-            row = conn.execute("INSERT INTO users (github_id, username, email, password_hash) VALUES (%s,%s,%s,%s) RETURNING id,username,email,avatar_url", ("native:" + payload.email.lower(), payload.username, payload.email.lower(), hash_password(payload.password))).fetchone()
+            row = conn.execute("INSERT INTO users (github_id, username, email, password_hash, email_verified) VALUES (%s,%s,%s,%s,FALSE) RETURNING id,username,email,avatar_url", ("native:" + payload.email.lower(), payload.username, payload.email.lower(), hash_password(payload.password))).fetchone()
+            raw = secrets.token_urlsafe(48)
+            conn.execute("INSERT INTO email_verification_tokens (user_id,token_hash,expires_at) VALUES (%s,%s,%s)", (row[0], _hash(raw), datetime.now(timezone.utc)+timedelta(hours=VERIFY_HOURS)))
+            _send_auth_email(payload.email, "Verify your DomainIntel email", f"Verify your email within 24 hours: {_env('FRONTEND_URL', 'http://localhost:5173').rstrip('/')}/verify-email?token={raw}")
             _create_session(conn, row[0], response)
+    except HTTPException:
+        raise
     except Exception as exc:
         if getattr(exc, "sqlstate", None) == "23505":
             raise HTTPException(status_code=409, detail="An account with this email or username already exists") from exc
@@ -69,14 +99,92 @@ def native_login(payload: Credentials, response: Response):
     return {"id": row[0], "username": row[1], "email": row[2], "avatar_url": row[3]}
 
 
-@router.post("/forgot-password", status_code=501)
-def forgot_password(payload: Credentials):
-    raise HTTPException(status_code=501, detail="Password reset delivery is not configured")
+class EmailOnly(BaseModel):
+    email: EmailStr
 
 
-@router.post("/reset-password", status_code=501)
-def reset_password():
-    raise HTTPException(status_code=501, detail="Password reset delivery is not configured")
+class PasswordReset(BaseModel):
+    token: str = Field(min_length=32, max_length=200)
+    password: str = Field(min_length=12, max_length=128)
+
+
+class TokenPayload(BaseModel):
+    token: str = Field(min_length=32, max_length=200)
+
+
+@router.post("/forgot-password", status_code=202)
+def forgot_password(payload: EmailOnly):
+    # Always return the same response so account existence cannot be enumerated.
+    _ensure_schema()
+    try:
+        with _db() as conn:
+            _ensure_native_schema(conn)
+            row = conn.execute("SELECT id FROM users WHERE lower(email)=lower(%s)", (str(payload.email),)).fetchone()
+            if row:
+                raw = secrets.token_urlsafe(48)
+                conn.execute("DELETE FROM password_reset_tokens WHERE user_id=%s", (row[0],))
+                conn.execute("INSERT INTO password_reset_tokens (user_id,token_hash,expires_at) VALUES (%s,%s,%s)", (row[0], _hash(raw), datetime.now(timezone.utc) + timedelta(minutes=RESET_MINUTES)))
+                link = _env("FRONTEND_URL", "http://localhost:5173").rstrip("/") + "/reset-password?token=" + raw
+                _send_auth_email(str(payload.email), "Reset your DomainIntel password", f"Use this link within 30 minutes to reset your password: {link}")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Unable to process password recovery") from exc
+    return {"detail": "If the account exists, password recovery instructions have been sent."}
+
+
+@router.post("/reset-password")
+def reset_password(payload: PasswordReset):
+    _ensure_schema()
+    try:
+        with _db() as conn:
+            row = conn.execute("SELECT user_id FROM password_reset_tokens WHERE token_hash=%s AND expires_at>now()", (_hash(payload.token),)).fetchone()
+            if not row:
+                raise HTTPException(status_code=400, detail="Reset token is invalid or expired")
+            conn.execute("UPDATE users SET password_hash=%s WHERE id=%s", (hash_password(payload.password), row[0]))
+            conn.execute("DELETE FROM password_reset_tokens WHERE user_id=%s", (row[0],))
+            conn.execute("DELETE FROM sessions WHERE user_id=%s", (row[0],))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Unable to reset password") from exc
+    return {"detail": "Password reset successfully. Please sign in."}
+
+
+@router.post("/verify-email")
+def verify_email(payload: TokenPayload):
+    _ensure_schema()
+    try:
+        with _db() as conn:
+            row = conn.execute("SELECT user_id FROM email_verification_tokens WHERE token_hash=%s AND expires_at>now()", (_hash(payload.token),)).fetchone()
+            if not row:
+                raise HTTPException(status_code=400, detail="Verification token is invalid or expired")
+            conn.execute("UPDATE users SET email_verified=TRUE WHERE id=%s", (row[0],))
+            conn.execute("DELETE FROM email_verification_tokens WHERE user_id=%s", (row[0],))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Unable to verify email") from exc
+    return {"detail": "Email verified successfully."}
+
+
+@router.post("/resend-verification", status_code=202)
+def resend_verification(payload: EmailOnly):
+    _ensure_schema()
+    try:
+        with _db() as conn:
+            row = conn.execute("SELECT id,email_verified FROM users WHERE lower(email)=lower(%s)", (str(payload.email),)).fetchone()
+            if row and not row[1]:
+                raw = secrets.token_urlsafe(48)
+                conn.execute("DELETE FROM email_verification_tokens WHERE user_id=%s", (row[0],))
+                conn.execute("INSERT INTO email_verification_tokens (user_id,token_hash,expires_at) VALUES (%s,%s,%s)", (row[0], _hash(raw), datetime.now(timezone.utc)+timedelta(hours=VERIFY_HOURS)))
+                link = _env("FRONTEND_URL", "http://localhost:5173").rstrip("/") + "/verify-email?token=" + raw
+                _send_auth_email(str(payload.email), "Verify your DomainIntel email", f"Verify your email within 24 hours: {link}")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Unable to process verification") from exc
+    return {"detail": "If verification is required, instructions have been sent."}
 
 
 
@@ -98,8 +206,8 @@ def _ensure_schema() -> None:
     try:
         with _db() as conn:
             conn.execute("""CREATE TABLE IF NOT EXISTS users (
-                id BIGSERIAL PRIMARY KEY, github_id TEXT UNIQUE NOT NULL, username TEXT NOT NULL,
-                email TEXT, avatar_url TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                id BIGSERIAL PRIMARY KEY, github_id TEXT UNIQUE, username TEXT NOT NULL,
+                email TEXT, avatar_url TEXT, password_hash TEXT, email_verified BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                 last_login_at TIMESTAMPTZ NOT NULL DEFAULT now())""")
             conn.execute("""CREATE TABLE IF NOT EXISTS sessions (
                 id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
