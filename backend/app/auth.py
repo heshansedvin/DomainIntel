@@ -288,7 +288,7 @@ async def github_callback(code: str = Query(...), state: str = Query(...), domai
     return redirect
 
 
-def current_user(session_token: str | None):
+def current_user(session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE)):
     if not session_token:
         raise HTTPException(status_code=401, detail="Authentication required")
     try:
