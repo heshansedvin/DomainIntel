@@ -33,6 +33,8 @@ def postgres_app():
     # Validate PostgreSQL and the safety target before any schema setup.
     if not URL.lower().startswith(("postgresql://", "postgres://")):
         pytest.fail("Integration URL must use PostgreSQL")
+    if os.environ.get("DATABASE_URL") == URL or os.environ.get("DOMAININTEL_DATABASE_URL") == URL:
+        pytest.fail("Refusing URL also configured as the application's default database")
     with psycopg.connect(URL) as conn:
         identity = conn.execute("SELECT current_database(), current_setting('server_version_num')").fetchone()
         database_name, version_num = identity
@@ -50,7 +52,6 @@ def postgres_app():
     with psycopg.connect(URL) as conn:
         for migration in migrations:
             conn.execute(migration.read_text(encoding="utf-8"))
-    with psycopg.connect(URL) as conn:
         users_columns = {row[0] for row in conn.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='users'").fetchall()}
         required = {"id", "github_id", "username", "email", "avatar_url", "password_hash", "email_verified", "created_at", "last_login_at"}
         if not required.issubset(users_columns):
