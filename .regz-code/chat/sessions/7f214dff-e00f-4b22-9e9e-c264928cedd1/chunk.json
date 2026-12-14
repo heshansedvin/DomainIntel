@@ -15527,5 +15527,213 @@
     "tool_call_id": "call_d8c736e42579483e8de678c163d5ddb0",
     "name": "replace_file_content",
     "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_bbc126b36692455381d2e2bf8cf89e20",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    original_cookie = client.cookies.get(\\\"domainintel_session\\\")\",\"ReplacementContent\":\"    original_cookie = first_cookie\",\"AllowMultiple\":false,\"StartLine\":111,\"EndLine\":122}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_bbc126b36692455381d2e2bf8cf89e20",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_8644e346356f452f961a3602c36684e6",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    assert other.status_code == 201, other.text\\n    assert client.get(\",\"ReplacementContent\":\"    assert other.status_code == 201, other.text\\n    other_cookie = client.cookies.get(\\\"domainintel_session\\\")\\n    assert client.get(\",\"AllowMultiple\":false,\"StartLine\":111,\"EndLine\":125}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_8644e346356f452f961a3602c36684e6",
+    "name": "replace_file_content",
+    "content": "Error: TargetContent was not found in backend/tests/test_postgres_integration.py. Please inspect the file with read_file first to ensure the exact matching lines are specified."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_a7c542e3a9734e7a908d4fe076fb222c",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    other_cookie = client.cookies.get(\\\"domainintel_session\\\")\",\"ReplacementContent\":\"    other_cookie = client.cookies.get(\\\"domainintel_session\\\")\",\"AllowMultiple\":false,\"StartLine\":115,\"EndLine\":126}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_a7c542e3a9734e7a908d4fe076fb222c",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_f4f51ca599b94ce8892efbba09857634",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"filePath\":\"backend/tests/test_postgres_integration.py\",\"AbsolutePath\":\"\",\"start_line\":1,\"end_line\":150,\"StartLine\":1,\"EndLine\":150,\"query\":\"\",\"symbol\":\"\",\"context_lines\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_f4f51ca599b94ce8892efbba09857634",
+    "name": "read_file",
+    "content": "[File has 130 lines. Showing requested lines 1-130:]\n\n\"\"\"Opt-in integration checks for a disposable PostgreSQL database.\n\nSet DOMAININTEL_TEST_DATABASE_URL to a dedicated empty test database. This module\nrefuses to run unless explicitly opted in, so ordinary test runs never touch a DB.\n\"\"\"\nfrom __future__ import annotations\n\nimport os\nimport sys\nfrom pathlib import Path\n\nimport pytest\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n\nURL = os.environ.get(\"DOMAININTEL_TEST_DATABASE_URL\", \"\").strip()\nRUN_POSTGRES = os.environ.get(\"DOMAININTEL_RUN_POSTGRES_TESTS\") == \"1\" and bool(URL)\npytestmark = pytest.mark.skipif(\n    not RUN_POSTGRES,\n    reason=\"Set DOMAININTEL_RUN_POSTGRES_TESTS=1 and DOMAININTEL_TEST_DATABASE_URL for disposable PostgreSQL\",\n)\n\n\n@pytest.fixture(scope=\"module\")\ndef postgres_app():\n    if not RUN_POSTGRES:\n        pytest.skip(\"Opt-in PostgreSQL checks disabled\")\n    import psycopg\n    from fastapi.testclient import TestClient\n    from app import auth\n    from app.main import app\n\n    # Validate PostgreSQL and the safety target before any schema setup.\n    if not URL.lower().startswith((\"postgresql://\", \"postgres://\")):\n        pytest.fail(\"Integration URL must use PostgreSQL\")\n    from urllib.parse import urlparse\n    if urlparse(URL).hostname not in {\"localhost\", \"127.0.0.1\", \"::1\"}:\n        pytest.fail(\"Refusing non-local PostgreSQL endpoint; use a local disposable database\")\n    if os.environ.get(\"DATABASE_URL\") == URL or os.environ.get(\"DOMAININTEL_DATABASE_URL\") == URL:\n        pytest.fail(\"Refusing URL also configured as the application's default database\")\n    with psycopg.connect(URL, autocommit=True) as conn:\n        identity = conn.execute(\"SELECT current_database(), current_setting('server_version_num')\").fetchone()\n        database_name, version_num = identity\n        if \"test\" not in database_name.lower() and \"disposable\" not in database_name.lower():\n            pytest.fail(\"Refusing PostgreSQL integration tests: database name must include 'test' or 'disposable'\")\n        # Harness runs only on an empty test database. It will not drop or alter existing objects.\n        existing = conn.execute(\"SELECT to_regclass('public.users'), to_regclass('public.investigations')\").fetchone()\n        if any(existing):\n            pytest.fail(\"Refusing to use a database that already contains users/investigations tables\")\n\n    migration_dir = Path(__file__).resolve().parents[1] / \"migrations\"\n    migrations = sorted(migration_dir.glob(\"*.sql\"))\n    if not migrations:\n        pytest.fail(\"No SQL migration files found\")\n    if [m.name for m in migrations] != sorted(m.name for m in migrations):\n        pytest.fail(\"Migration names are not in lexical application order\")\n    if not any(m.name.startswith(\"003_\") and m.name.endswith(\"_investigations.sql\") for m in migrations):\n        pytest.fail(\"Investigation migration 003 is missing\")\n    with psycopg.connect(URL, autocommit=True) as conn:\n        for migration in migrations:\n            with conn.cursor() as cursor:\n                cursor.execute(migration.read_text(encoding=\"utf-8\"))\n        users_columns = {row[0] for row in conn.execute(\"SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='users'\").fetchall()}\n        required = {\"id\", \"github_id\", \"username\", \"email\", \"avatar_url\", \"password_hash\", \"email_verified\", \"created_at\", \"last_login_at\"}\n        if not required.issubset(users_columns):\n            pytest.fail(\"User schema migrations did not create the columns required by native auth\")\n        fk = conn.execute(\"SELECT ccu.table_name, ccu.column_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage ccu ON tc.constraint_name=ccu.constraint_name AND tc.constraint_schema=ccu.constraint_schema WHERE tc.constraint_type='FOREIGN KEY' AND tc.table_schema='public' AND tc.table_name='investigations' AND tc.constraint_name LIKE '%user_id%'\").fetchone()\n        if fk != (\"users\", \"id\"):\n            pytest.fail(\"Investigations user_id foreign key must reference users(id)\")\n        index = conn.execute(\"SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='investigations' AND indexname='investigations_user_created_idx'\").fetchone()\n        if not index:\n            pytest.fail(\"Expected investigation owner/date index was not created\")\n        if conn.execute(\"SELECT data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='investigations' AND column_name='results'\").fetchone() != (\"jsonb\",):\n            pytest.fail(\"Investigation results column must be PostgreSQL JSONB\")\n\n    monkeypatch = pytest.MonkeyPatch()\n    monkeypatch.setenv(\"SESSION_SECRET\", \"postgres-integration-test-only-secret\")\n    monkeypatch.setenv(\"SMTP_HOST\", \"\")\n    monkeypatch.setenv(\"SMTP_FROM\", \"\")\n    monkeypatch.setattr(auth, \"_db\", lambda: psycopg.connect(URL))\n    # main captured _db at import time; replace it explicitly for this integration app.\n    import app.main as main\n    monkeypatch.setattr(main, \"_db\", lambda: psycopg.connect(URL))\n    client = TestClient(app)\n    yield client, psycopg, version_num\n    client.close()\n    monkeypatch.undo()\n    # Do not delete tables or data; caller owns cleanup of the disposable database.\n\n\ndef test_postgres_auth_and_investigation_lifecycle_persists_between_connections(postgres_app):\n    client, psycopg, version_num = postgres_app\n    registered = client.post(\"/api/v1/auth/register\", json={\n        \"email\": \"integration@example.invalid\", \"username\": \"pgintegration\", \"password\": \"Integration-Test-Password-123\"\n    })\n    assert registered.status_code == 201, registered.text\n    first_cookie = client.cookies.get(\"domainintel_session\")\n    cookie = first_cookie\n    assert cookie\n    created = client.post(\"/api/v1/investigations\", json={\"domain\": \"example.com\"})\n    assert created.status_code == 201, created.text\n    item = created.json()\n    investigation_id = item[\"id\"]\n\n    # The endpoint's next request obtains a new DB connection; compare via a separate one too.\n    listed = client.get(\"/api/v1/investigations\")\n    assert listed.status_code == 200 and [row[\"id\"] for row in listed.json()] == [investigation_id]\n    fetched = client.get(f\"/api/v1/investigations/{investigation_id}\")\n    assert fetched.status_code == 200 and fetched.json()[\"domain\"] == \"example.com\"\n    with psycopg.connect(URL, autocommit=True) as conn:\n        row = conn.execute(\"SELECT user_id,domain FROM investigations WHERE id=%s\", (investigation_id,)).fetchone()\n        assert row and row[1] == \"example.com\"\n\n    original_cookie = first_cookie\n    other = client.post(\"/api/v1/auth/register\", json={\n        \"email\": \"other-integration@example.invalid\", \"username\": \"pgintegration2\", \"password\": \"Integration-Test-Password-456\"\n    })\n    assert other.status_code == 201, other.text\n    other_cookie = client.cookies.get(\"domainintel_session\")\n    assert client.get(f\"/api/v1/investigations/{investigation_id}\").status_code == 404\n    client.cookies.set(\"domainintel_session\", original_cookie)\n    assert client.get(f\"/api/v1/investigations/{investigation_id}\").status_code == 200\n    client.cookies.set(\"domainintel_session\", other_cookie)\n    assert client.delete(f\"/api/v1/investigations/{investigation_id}\").status_code == 404\n    client.cookies.set(\"domainintel_session\", original_cookie)\n    assert client.delete(f\"/api/v1/investigations/{investigation_id}\").status_code == 204\n    with psycopg.connect(URL, autocommit=True) as conn:\n        assert conn.execute(\"SELECT id FROM investigations WHERE id=%s\", (investigation_id,)).fetchone() is None\n    assert client.get(f\"/api/v1/investigations/{investigation_id}\").status_code == 404\n"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_e5c2f81767a041bc8293472a2840d853",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    registered = client.post(\\\"/api/v1/auth/register\\\", json={\\n        \\\"email\\\": \\\"integration@example.invalid\\\", \\\"username\\\": \\\"pgintegration\\\", \\\"password\\\": \\\"Integration-Test-Password-123\\\"\\n    })\",\"ReplacementContent\":\"    registered = client.post(\\\"/api/v1/auth/register\\\", json={\\n        \\\"email\\\": \\\"integration@example.invalid\\\", \\\"username\\\": \\\"pgintegration\\\", \\\"password\\\": \\\"Integration-Test-Password-123\\\"\\n    })\",\"AllowMultiple\":false,\"StartLine\":85,\"EndLine\":100}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_e5c2f81767a041bc8293472a2840d853",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_a48458331601441cad0522e21aa27a73",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    assert registered.status_code == 201, registered.text\\n    first_cookie = client.cookies.get(\\\"domainintel_session\\\")\",\"ReplacementContent\":\"    assert registered.status_code == 201, registered.text\\n    first_cookie = client.cookies.get(\\\"domainintel_session\\\")\\n    client.cookies.clear()\",\"AllowMultiple\":false,\"StartLine\":89,\"EndLine\":100}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_a48458331601441cad0522e21aa27a73",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_1e96ad62225d41b38eac92e6afe34f5a",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    original_cookie = first_cookie\\n    other = client.post(\",\"ReplacementContent\":\"    original_cookie = first_cookie\\n    client.cookies.clear()\\n    other = client.post(\",\"AllowMultiple\":false,\"StartLine\":110,\"EndLine\":124}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_1e96ad62225d41b38eac92e6afe34f5a",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_77b01c838915495c8af664b79738a655",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    assert other.status_code == 201, other.text\\n    other_cookie = client.cookies.get(\\\"domainintel_session\\\")\",\"ReplacementContent\":\"    assert other.status_code == 201, other.text\\n    other_cookie = client.cookies.get(\\\"domainintel_session\\\")\\n    client.cookies.clear()\",\"AllowMultiple\":false,\"StartLine\":117,\"EndLine\":130}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_77b01c838915495c8af664b79738a655",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_94ef66bbba634ceb9dfd1f223d68f0c9",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    assert client.get(f\\\"/api/v1/investigations/{investigation_id}\\\").status_code == 404\\n    client.cookies.set(\\\"domainintel_session\\\", original_cookie)\",\"ReplacementContent\":\"    client.cookies.set(\\\"domainintel_session\\\", other_cookie)\\n    assert client.get(f\\\"/api/v1/investigations/{investigation_id}\\\").status_code == 404\\n    client.cookies.set(\\\"domainintel_session\\\", original_cookie)\",\"AllowMultiple\":false,\"StartLine\":119,\"EndLine\":133}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_94ef66bbba634ceb9dfd1f223d68f0c9",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_da6dffdd3c8e4b88b2f915dc3080234d",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    cookie = first_cookie\\n    assert cookie\",\"ReplacementContent\":\"    assert first_cookie\",\"AllowMultiple\":false,\"StartLine\":96,\"EndLine\":105}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_da6dffdd3c8e4b88b2f915dc3080234d",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "user",
+    "content": "All requested files (backend/app/main.py, backend/tests/test_investigations.py, backend/app/auth.py, backend/tests/test_postgres_integration.py, backend/tests/test_main.py) have been successfully created on disk. Please provide a clear, helpful text summary explaining what you built, key features, and how to test or run it. Do not emit any tools."
+  },
+  {
+    "role": "assistant",
+    "content": "## Implemented\n\nDomainIntel now supports authenticated, user-owned investigation persistence:\n\n- **Investigation API:** Create, list, retrieve, and delete investigations through the backend.\n- **Ownership enforcement:** Each investigation is associated with its authenticated user. Users can only access or delete their own records; attempts to access another user’s investigation return `404`.\n- **PostgreSQL persistence:** Investigation results are stored in PostgreSQL, with JSON results represented as `JSONB`. Database failures are handled by the API rather than silently treated as successful operations.\n- **Authentication integration:** The investigation endpoints use the existing native authentication and session system.\n- **Test coverage:** The investigation tests exercise endpoint behavior, while the opt-in PostgreSQL integration test checks migrations, authentication, persistence across connections, and ownership isolation. The main test file also covers app-level behavior.\n\n## Testing\n\nFrom the `backend` directory, run the regular suite:\n\n```bash\npytest\n```\n\nThe PostgreSQL integration test is intentionally opt-in and requires a **local, disposable PostgreSQL database**. Set `DOMAININTEL_RUN_POSTGRES_TESTS=1` and `DOMAININTEL_TEST_DATABASE_URL` to its connection URL, then run:\n\n```bash\npytest tests/test_postgres_integration.py -v\n```\n\nThe integration test refuses non-local targets and databases that do not appear to be disposable; it applies the migrations and does not drop tables or data. PostgreSQL integration was not verified unless that test was run with a configured test database."
   }
 ]
