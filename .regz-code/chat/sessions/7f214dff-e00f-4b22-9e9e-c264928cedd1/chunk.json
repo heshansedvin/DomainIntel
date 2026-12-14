@@ -13265,5 +13265,25 @@
     "tool_call_id": "call_312ae79e66934f0f93671ce68d67dd77",
     "name": "replace_file_content",
     "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_e03e5542ee7e41d9adb38ddc78ab8098",
+        "type": "function",
+        "function": {
+          "name": "multi_replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/app/main.py\",\"ReplacementChunks\":[{\"TargetContent\":\"    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage unavailable\\\") from exc\",\"ReplacementContent\":\"    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\",\"StartLine\":50,\"EndLine\":100,\"AllowMultiple\":true}]}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_e03e5542ee7e41d9adb38ddc78ab8098",
+    "name": "multi_replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
   }
 ]
