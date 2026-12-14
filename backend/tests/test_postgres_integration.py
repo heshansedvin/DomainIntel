@@ -50,9 +50,18 @@ def postgres_app():
     with psycopg.connect(URL) as conn:
         for migration in migrations:
             conn.execute(migration.read_text(encoding="utf-8"))
+    with psycopg.connect(URL) as conn:
+        users_columns = {row[0] for row in conn.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='users'").fetchall()}
+        required = {"id", "github_id", "username", "email", "avatar_url", "password_hash", "email_verified", "created_at", "last_login_at"}
+        if not required.issubset(users_columns):
+            pytest.fail("User schema migrations did not create the columns required by native auth")
+        if conn.execute("SELECT data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='investigations' AND column_name='results'").fetchone() != ("jsonb",):
+            pytest.fail("Investigation results column must be PostgreSQL JSONB")
 
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setenv("SESSION_SECRET", "postgres-integration-test-only-secret")
+    monkeypatch.setenv("SMTP_HOST", "")
+    monkeypatch.setenv("SMTP_FROM", "")
     monkeypatch.setattr(auth, "_db", lambda: psycopg.connect(URL))
     # main captured _db at import time; replace it explicitly for this integration app.
     import app.main as main
