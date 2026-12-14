@@ -17,11 +17,14 @@ DomainIntel
 │   │   └── main.py
 │   ├── migrations
 │   │   ├── 001_auth.sql
-│   │   └── 002_native_auth.sql
+│   │   ├── 002_native_auth.sql
+│   │   └── 003_investigations.sql
 │   ├── tests
 │   │   ├── __pycache__
+│   │   │   ├── test_investigations.cpython-312-pytest-8.3.4.pyc
 │   │   │   ├── test_main.cpython-312-pytest-8.3.4.pyc
 │   │   │   └── test_main.cpython-312-pytest-8.4.2.pyc
+│   │   ├── test_investigations.py
 │   │   └── test_main.py
 │   └── requirements.txt
 ├── frontend
