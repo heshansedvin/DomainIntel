@@ -15087,5 +15087,65 @@
     "tool_call_id": "call_d5f0c4a705d64c35b91e12c225bd965e",
     "name": "replace_file_content",
     "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_bfe83a55f93d4d359a43682e296f218b",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    with psycopg.connect(URL) as conn:\\n        identity = conn.execute(\\\"SELECT current_database(), current_setting('server_version_num')\\\").fetchone()\\n        database_name, version_num = identity\\n        if \\\"test\\\" not in database_name.lower() and \\\"disposable\\\" not in database_name.lower():\\n            pytest.fail(\\\"Refusing PostgreSQL integration tests: database name must include 'test' or 'disposable'\\\")\",\"ReplacementContent\":\"    with psycopg.connect(URL) as conn:\\n        identity = conn.execute(\\\"SELECT current_database(), current_setting('server_version_num')\\\").fetchone()\\n        database_name, version_num = identity\\n        if \\\"test\\\" not in database_name.lower() and \\\"disposable\\\" not in database_name.lower():\\n            pytest.fail(\\\"Refusing PostgreSQL integration tests: database name must include 'test' or 'disposable'\\\")\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":45}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_bfe83a55f93d4d359a43682e296f218b",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_391748928d4f48359c6c4e534b893cc8",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_main.py\",\"filePath\":\"backend/tests/test_main.py\",\"TargetContent\":\"def test_investigation_rejects_invalid_or_expired_session(monkeypatch):\",\"ReplacementContent\":\"def test_investigation_rejects_invalid_or_expired_session(monkeypatch):\",\"AllowMultiple\":false,\"StartLine\":18,\"EndLine\":28}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_391748928d4f48359c6c4e534b893cc8",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_c65a919b4f3d42b084217123a388973f",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    with psycopg.connect(URL) as conn:\\n        for migration in migrations:\\n            with conn.cursor() as cursor:\\n                cursor.execute(migration.read_text(encoding=\\\"utf-8\\\"))\",\"ReplacementContent\":\"    with psycopg.connect(URL) as conn:\\n        for migration in migrations:\\n            with conn.cursor() as cursor:\\n                cursor.execute(migration.read_text(encoding=\\\"utf-8\\\"))\",\"AllowMultiple\":false,\"StartLine\":50,\"EndLine\":61}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_c65a919b4f3d42b084217123a388973f",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
   }
 ]
