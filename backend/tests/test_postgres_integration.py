@@ -41,7 +41,7 @@ def postgres_app():
     from urllib.parse import urlparse
     if urlparse(URL).hostname not in {"localhost", "127.0.0.1", "::1"}:
         pytest.fail("Refusing non-local PostgreSQL endpoint; use a local disposable database")
-    with psycopg.connect(URL) as conn:
+    with psycopg.connect(URL, autocommit=True) as conn:
         identity = conn.execute("SELECT current_database(), current_setting('server_version_num')").fetchone()
         database_name, version_num = identity
         if "test" not in database_name.lower() and "disposable" not in database_name.lower():
@@ -59,7 +59,7 @@ def postgres_app():
         pytest.fail("Migration names are not in lexical application order")
     if not any(m.name.startswith("003_") and m.name.endswith("_investigations.sql") for m in migrations):
         pytest.fail("Investigation migration 003 is missing")
-    with psycopg.connect(URL) as conn:
+    with psycopg.connect(URL, autocommit=True) as conn:
         for migration in migrations:
             with conn.cursor() as cursor:
                 cursor.execute(migration.read_text(encoding="utf-8"))
