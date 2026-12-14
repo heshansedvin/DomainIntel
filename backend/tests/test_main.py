@@ -61,6 +61,7 @@ def test_database_outage_is_not_reported_as_invalid_session(monkeypatch):
         raise RuntimeError("database connection unavailable")
 
     monkeypatch.setattr(auth, "_db", unavailable)
+    monkeypatch.setattr("app.main._db", unavailable)
     response = client.post(
         '/api/v1/investigations',
         json={'domain': 'example.com'},
