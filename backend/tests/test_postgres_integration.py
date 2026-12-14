@@ -95,8 +95,8 @@ def test_postgres_auth_and_investigation_lifecycle_persists_between_connections(
     })
     assert registered.status_code == 201, registered.text
     first_cookie = client.cookies.get("domainintel_session")
-    cookie = first_cookie
-    assert cookie
+    client.cookies.clear()
+    assert first_cookie
     created = client.post("/api/v1/investigations", json={"domain": "example.com"})
     assert created.status_code == 201, created.text
     item = created.json()
@@ -111,12 +111,15 @@ def test_postgres_auth_and_investigation_lifecycle_persists_between_connections(
         row = conn.execute("SELECT user_id,domain FROM investigations WHERE id=%s", (investigation_id,)).fetchone()
         assert row and row[1] == "example.com"
 
-    original_cookie = client.cookies.get("domainintel_session")
+    original_cookie = first_cookie
+    client.cookies.clear()
     other = client.post("/api/v1/auth/register", json={
         "email": "other-integration@example.invalid", "username": "pgintegration2", "password": "Integration-Test-Password-456"
     })
     assert other.status_code == 201, other.text
     other_cookie = client.cookies.get("domainintel_session")
+    client.cookies.clear()
+    client.cookies.set("domainintel_session", other_cookie)
     assert client.get(f"/api/v1/investigations/{investigation_id}").status_code == 404
     client.cookies.set("domainintel_session", original_cookie)
     assert client.get(f"/api/v1/investigations/{investigation_id}").status_code == 200
