@@ -14807,5 +14807,285 @@
     "tool_call_id": "call_c10f7d0dadd042e3ae28116185cdf2a8",
     "name": "replace_file_content",
     "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_60554c264f1e4bfc9a6c834e7542e244",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    if not URL.lower().startswith((\\\"postgresql://\\\", \\\"postgres://\\\")):\\n        pytest.fail(\\\"Integration URL must use PostgreSQL\\\")\",\"ReplacementContent\":\"    if not URL.lower().startswith((\\\"postgresql://\\\", \\\"postgres://\\\")):\\n        pytest.fail(\\\"Integration URL must use PostgreSQL\\\")\\n    from urllib.parse import urlparse\\n    if urlparse(URL).hostname not in {\\\"localhost\\\", \\\"127.0.0.1\\\", \\\"::1\\\"}:\\n        pytest.fail(\\\"Refusing non-local PostgreSQL endpoint; use a local disposable database\\\")\",\"AllowMultiple\":false,\"StartLine\":28,\"EndLine\":38}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_60554c264f1e4bfc9a6c834e7542e244",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_190ade8ac9154923ac0a8d41012ab5fd",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"        if not required.issubset(users_columns):\\n            pytest.fail(\\\"User schema migrations did not create the columns required by native auth\\\")\",\"ReplacementContent\":\"        if not required.issubset(users_columns):\\n            pytest.fail(\\\"User schema migrations did not create the columns required by native auth\\\")\\n        fk = conn.execute(\\\"SELECT ccu.table_name, ccu.column_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage ccu ON tc.constraint_name=ccu.constraint_name AND tc.constraint_schema=ccu.constraint_schema WHERE tc.constraint_type='FOREIGN KEY' AND tc.table_schema='public' AND tc.table_name='investigations' AND ccu.column_name='id'\\\").fetchone()\\n        if fk != (\\\"users\\\", \\\"id\\\"):\\n            pytest.fail(\\\"Investigations user_id foreign key must reference users(id)\\\")\\n        index = conn.execute(\\\"SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='investigations' AND indexname='investigations_user_created_idx'\\\").fetchone()\\n        if not index:\\n            pytest.fail(\\\"Expected investigation owner/date index was not created\\\")\",\"AllowMultiple\":false,\"StartLine\":50,\"EndLine\":65}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_190ade8ac9154923ac0a8d41012ab5fd",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_8e2228f7ada14e7c9fe266dfc7e4d498",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    migrations = sorted(migration_dir.glob(\\\"*.sql\\\"))\\n    if not migrations:\\n        pytest.fail(\\\"No SQL migration files found\\\")\",\"ReplacementContent\":\"    migrations = sorted(migration_dir.glob(\\\"*.sql\\\"))\\n    if not migrations:\\n        pytest.fail(\\\"No SQL migration files found\\\")\\n    if [m.name for m in migrations] != sorted(m.name for m in migrations):\\n        pytest.fail(\\\"Migration names are not in lexical application order\\\")\",\"AllowMultiple\":false,\"StartLine\":43,\"EndLine\":52}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_8e2228f7ada14e7c9fe266dfc7e4d498",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_7a1c3a5a5a49422fb65c486db8e9d511",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    if [m.name for m in migrations] != sorted(m.name for m in migrations):\\n        pytest.fail(\\\"Migration names are not in lexical application order\\\")\",\"ReplacementContent\":\"    if [m.name for m in migrations] != sorted(m.name for m in migrations):\\n        pytest.fail(\\\"Migration names are not in lexical application order\\\")\\n    if not any(m.name.startswith(\\\"003_\\\") and m.name.endswith(\\\"_investigations.sql\\\") for m in migrations):\\n        pytest.fail(\\\"Investigation migration 003 is missing\\\")\",\"AllowMultiple\":false,\"StartLine\":43,\"EndLine\":54}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_7a1c3a5a5a49422fb65c486db8e9d511",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_71a9f56dd4654b4ca299202ef081d5e1",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"full suite filename\",\"chunkNumber\":0,\"recentMessageCount\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_71a9f56dd4654b4ca299202ef081d5e1",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_39838ab70c144ba688f38f0efc69025b",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    with psycopg.connect(URL) as conn:\\n        for migration in migrations:\\n            conn.execute(migration.read_text(encoding=\\\"utf-8\\\"))\",\"ReplacementContent\":\"    with psycopg.connect(URL) as conn:\\n        for migration in migrations:\\n            with conn.cursor() as cursor:\\n                cursor.execute(migration.read_text(encoding=\\\"utf-8\\\"))\",\"AllowMultiple\":false,\"StartLine\":42,\"EndLine\":53}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_39838ab70c144ba688f38f0efc69025b",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_6dce74635edd4910aa8484bf067207f6",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    yield client, psycopg, version_num\\n    client.close()\\n    monkeypatch.undo()\",\"ReplacementContent\":\"    yield client, psycopg, version_num\\n    client.close()\\n    monkeypatch.undo()\",\"AllowMultiple\":false,\"StartLine\":65,\"EndLine\":75}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_6dce74635edd4910aa8484bf067207f6",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_6dd1396489204d9b8b61313a0b399033",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_main.py\",\"filePath\":\"backend/tests/test_main.py\",\"TargetContent\":\"    monkeypatch.setattr(auth, \\\"_db\\\", unavailable)\\n    response = client.post(\",\"ReplacementContent\":\"    monkeypatch.setattr(auth, \\\"_db\\\", unavailable)\\n    monkeypatch.setattr(\\\"app.main._db\\\", unavailable)\\n    response = client.post(\",\"AllowMultiple\":false,\"StartLine\":61,\"EndLine\":75}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_6dd1396489204d9b8b61313a0b399033",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_4ed2df814b124de994c34f9f92932190",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"        users_columns = {row[0] for row in conn.execute(\\\"SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='users'\\\").fetchall()}\",\"ReplacementContent\":\"        users_columns = {row[0] for row in conn.execute(\\\"SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='users'\\\").fetchall()}\",\"AllowMultiple\":false,\"StartLine\":50,\"EndLine\":59}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_4ed2df814b124de994c34f9f92932190",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_c49c937fc62e422480e3fc5ad812ac7c",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"        if any(existing):\\n            pytest.fail(\\\"Refusing to use a database that already contains users/investigations tables\\\")\",\"ReplacementContent\":\"        if any(existing):\\n            pytest.fail(\\\"Refusing to use a database that already contains users/investigations tables\\\")\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":48}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_c49c937fc62e422480e3fc5ad812ac7c",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_67a4b10e32c442ccbac6c4e6cc2ba459",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"def postgres_app():\\n\",\"ReplacementContent\":\"def postgres_app():\\n\",\"AllowMultiple\":false,\"StartLine\":20,\"EndLine\":28}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_67a4b10e32c442ccbac6c4e6cc2ba459",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_a95a3bf4314e45fa9a95c8938c4219c3",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"        if \\\"test\\\" not in database_name.lower() and \\\"disposable\\\" not in database_name.lower():\\n\",\"ReplacementContent\":\"        if \\\"test\\\" not in database_name.lower() and \\\"disposable\\\" not in database_name.lower():\\n\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":45}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_a95a3bf4314e45fa9a95c8938c4219c3",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_2a419e35843d44f0a120f8debb3b725f",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"            pytest.fail(\\\"Refusing PostgreSQL integration tests: database name must include 'test' or 'disposable'\\\")\",\"ReplacementContent\":\"            pytest.fail(\\\"Refusing PostgreSQL integration tests: database name must include 'test' or 'disposable'\\\")\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":44}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_2a419e35843d44f0a120f8debb3b725f",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_d5f0c4a705d64c35b91e12c225bd965e",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    with psycopg.connect(URL) as conn:\\n        identity = conn.execute(\\\"SELECT current_database(), current_setting('server_version_num')\\\").fetchone()\",\"ReplacementContent\":\"    with psycopg.connect(URL) as conn:\\n        identity = conn.execute(\\\"SELECT current_database(), current_setting('server_version_num')\\\").fetchone()\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":42}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_d5f0c4a705d64c35b91e12c225bd965e",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
   }
 ]
