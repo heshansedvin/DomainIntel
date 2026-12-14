@@ -14193,5 +14193,199 @@
     "tool_call_id": "call_10637cd5e9c245638c46c28d5b9bb289",
     "name": "replace_file_content",
     "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_23828f790f084e438426d1cf9d3f51f9",
+        "type": "function",
+        "function": {
+          "name": "multi_replace_file_content",
+          "arguments": "{\"TargetFile\": \"backend/app/main.py\", \"ReplacementChunks\": [{\"TargetContent\": \"from .auth import _db\\n\", \"ReplacementContent\": \"from psycopg import OperationalError\\nfrom .auth import _db\\n\", \"StartLine\": 1, \"EndLine\": 8, \"AllowMultiple\": false}]}"
+        }
+      },
+      {
+        "id": "call_b9bea7c5a0504566b9aac685a6aeae04",
+        "type": "function",
+        "function": {
+          "name": "multi_replace_file_content",
+          "arguments": "{\"TargetFile\": \"backend/tests/test_postgres_integration.py\", \"ReplacementChunks\": [{\"TargetContent\": \"from __future__ import annotations\\n\\nimport os\", \"ReplacementContent\": \"from __future__ import annotations\\n\\nimport os\", \"StartLine\": 1, \"EndLine\": 8, \"AllowMultiple\": false}]}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_23828f790f084e438426d1cf9d3f51f9",
+    "name": "multi_replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_b9bea7c5a0504566b9aac685a6aeae04",
+    "name": "multi_replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_918c08e599f549d1801b0cf4783179b9",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"\",\"chunkNumber\":0,\"recentMessageCount\":15}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_918c08e599f549d1801b0cf4783179b9",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_ef30c616ff394fda8911fe64b1c9c534",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/app/main.py\",\"filePath\":\"backend/app/main.py\",\"TargetContent\":\"    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage unavailable\\\") from exc\",\"ReplacementContent\":\"    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\",\"AllowMultiple\":false,\"StartLine\":50,\"EndLine\":100}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_ef30c616ff394fda8911fe64b1c9c534",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_727cb13cdcb749cfb62fab8b13180e52",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"\\\"native authentication tests\\\"\",\"chunkNumber\":0,\"recentMessageCount\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_727cb13cdcb749cfb62fab8b13180e52",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_a3bb7f2ee3a841058c238050621f64c1",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/app/main.py\",\"filePath\":\"backend/app/main.py\",\"TargetContent\":\"    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage unavailable\\\") from exc\",\"ReplacementContent\":\"    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\",\"AllowMultiple\":false,\"StartLine\":50,\"EndLine\":100}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_a3bb7f2ee3a841058c238050621f64c1",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_376c751cf5f2417da42d65ca627916df",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"`test_auth`\",\"chunkNumber\":0,\"recentMessageCount\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_376c751cf5f2417da42d65ca627916df",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_d6322de51fd24833a8f276a0c3f810e6",
+        "type": "function",
+        "function": {
+          "name": "multi_replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/app/main.py\",\"ReplacementChunks\":[{\"TargetContent\":\"import json\\nfrom .auth import _db\\n\",\"ReplacementContent\":\"import json\\nfrom psycopg import OperationalError\\nfrom .auth import _db\\n\",\"StartLine\":1,\"EndLine\":10,\"AllowMultiple\":false},{\"TargetContent\":\"    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage unavailable\\\") from exc\",\"ReplacementContent\":\"    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\",\"StartLine\":50,\"EndLine\":100,\"AllowMultiple\":true}]}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_d6322de51fd24833a8f276a0c3f810e6",
+    "name": "multi_replace_file_content",
+    "content": "Error in chunk 1: TargetContent not found in backend/app/main.py. No changes applied."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_5b7082db9da647dfb8b40642aea0f370",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"filePath\":\"backend/app/main.py\",\"AbsolutePath\":\"\",\"start_line\":1,\"end_line\":100,\"StartLine\":1,\"EndLine\":100,\"query\":\"\",\"symbol\":\"\",\"context_lines\":10}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_5b7082db9da647dfb8b40642aea0f370",
+    "name": "read_file",
+    "content": "[File has 98 lines. Showing requested lines 1-98:]\n\nfrom fastapi import FastAPI, Depends, HTTPException, status\nimport json\nfrom psycopg import OperationalError\nfrom psycopg import OperationalError\nfrom .auth import _db\nfrom pydantic import BaseModel, field_validator\nfrom fastapi.middleware.cors import CORSMiddleware\nimport re\nfrom .auth import router as auth_router, current_user\nfrom .config import cors_origins, log_startup_configuration\n\napp = FastAPI(title=\"DomainIntel API\", version=\"0.1.0\")\n\n@app.on_event(\"startup\")\ndef validate_runtime_configuration() -> None:\n    # Configuration problems are reported clearly without preventing /health from working.\n    log_startup_configuration()\n\napp.include_router(auth_router)\napp.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_credentials=True, allow_methods=[\"*\"], allow_headers=[\"*\"])\n\nclass DomainRequest(BaseModel):\n    domain: str\n    @field_validator(\"domain\")\n    @classmethod\n    def valid_domain(cls, value: str) -> str:\n        value = value.strip().lower().removeprefix(\"https://\").removeprefix(\"http://\").split(\"/\")[0]\n        if len(value) > 253 or not re.fullmatch(r\"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}\", value):\n            raise ValueError(\"Enter a valid public domain name\")\n        return value\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\", \"service\": \"domainintel-api\"}\n\nclass InvestigationCreate(BaseModel):\n    domain: str\n    @field_validator(\"domain\")\n    @classmethod\n    def valid_domain(cls, value: str) -> str:\n        return DomainRequest(domain=value).domain\n\n\ndef _investigation_payload(row):\n    result = row[4] if isinstance(row[4], dict) else json.loads(row[4])\n    return {\"id\": row[0], \"domain\": row[1], \"status\": row[2], \"collection\": row[3], \"results\": result, \"created_at\": row[5].isoformat() if row[5] else None}\n\n\n@app.post(\"/api/v1/investigations\", status_code=status.HTTP_201_CREATED)\ndef create_investigation(request: InvestigationCreate, user: dict = Depends(current_user)):\n    result = {\"domain\": request.domain, \"status\": \"queued\", \"collection\": \"passive-public-only\"}\n    try:\n        with _db() as conn:\n            row = conn.execute(\"\"\"INSERT INTO investigations (user_id, domain, status, collection, results)\n                VALUES (%s, %s, %s, %s, %s::jsonb) RETURNING id,domain,status,collection,results,created_at\"\"\",\n                (user[\"id\"], request.domain, result[\"status\"], result[\"collection\"], json.dumps(result))).fetchone()\n    except OperationalError as exc:\n        raise HTTPException(status_code=503, detail=\"Investigation database unavailable\") from exc\n    except Exception as exc:\n        raise HTTPException(status_code=503, detail=\"Investigation storage operation failed\") from exc\n    return _investigation_payload(row)\n\n\n@app.get(\"/api/v1/investigations\")\ndef list_investigations(user: dict = Depends(current_user)):\n    try:\n        with _db() as conn:\n            rows = conn.execute(\"SELECT id,domain,status,collection,results,created_at FROM investigations WHERE user_id=%s ORDER BY created_at DESC,id DESC\", (user[\"id\"],)).fetchall()\n    except OperationalError as exc:\n        raise HTTPException(status_code=503, detail=\"Investigation database unavailable\") from exc\n    except Exception as exc:\n        raise HTTPException(status_code=503, detail=\"Investigation storage operation failed\") from exc\n    return [_investigation_payload(row) for row in rows]\n\n\n@app.get(\"/api/v1/investigations/{investigation_id}\")\ndef get_investigation(investigation_id: int, user: dict = Depends(current_user)):\n    try:\n        with _db() as conn:\n            row = conn.execute(\"SELECT id,domain,status,collection,results,created_at FROM investigations WHERE id=%s AND user_id=%s\", (investigation_id, user[\"id\"])).fetchone()\n    except Exception as exc:\n        raise HTTPException(status_code=503, detail=\"Investigation storage unavailable\") from exc\n    if row is None:\n        raise HTTPException(status_code=404, detail=\"Investigation not found\")\n    return _investigation_payload(row)\n\n\n@app.delete(\"/api/v1/investigations/{investigation_id}\", status_code=status.HTTP_204_NO_CONTENT)\ndef delete_investigation(investigation_id: int, user: dict = Depends(current_user)):\n    try:\n        with _db() as conn:\n            row = conn.execute(\"DELETE FROM investigations WHERE id=%s AND user_id=%s RETURNING id\", (investigation_id, user[\"id\"])).fetchone()\n    except Exception as exc:\n        raise HTTPException(status_code=503, detail=\"Investigation storage unavailable\") from exc\n    if row is None:\n        raise HTTPException(status_code=404, detail=\"Investigation not found\")\n    return None\n"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_849a94529426454ba6e2042e2a4ec064",
+        "type": "function",
+        "function": {
+          "name": "multi_replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/app/main.py\",\"ReplacementChunks\":[{\"TargetContent\":\"from psycopg import OperationalError\\nfrom psycopg import OperationalError\\n\",\"ReplacementContent\":\"from psycopg import OperationalError\\n\",\"StartLine\":1,\"EndLine\":8,\"AllowMultiple\":false},{\"TargetContent\":\"    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage unavailable\\\") from exc\",\"ReplacementContent\":\"    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\",\"StartLine\":78,\"EndLine\":100,\"AllowMultiple\":true}]}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_849a94529426454ba6e2042e2a4ec064",
+    "name": "multi_replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
   }
 ]
