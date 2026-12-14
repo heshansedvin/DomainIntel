@@ -21,7 +21,9 @@ app.include_router(auth_router)
 app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 
-class DomainRequest(BaseModel):    domain: str
+class DomainRequest(BaseModel):
+    domain: str
+
     @field_validator("domain")
     @classmethod
     def valid_domain(cls, value: str) -> str:
