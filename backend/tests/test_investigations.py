@@ -47,8 +47,11 @@ class FakeDB:
 
 
 def setup(monkeypatch):
+    # Ensure overrides from another test cannot leak into this test.
+    app.dependency_overrides.clear()
     FakeDB.records = {}; FakeDB.next_id = 1
     monkeypatch.setattr(auth, '_db', lambda: FakeDB(1))
+    monkeypatch.setattr('app.main._db', lambda: FakeDB(1))
     app.dependency_overrides[REAL_CURRENT_USER] = lambda: {"id": 1}
     return client
 
