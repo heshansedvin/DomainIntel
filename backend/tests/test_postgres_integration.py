@@ -35,6 +35,9 @@ def postgres_app():
         pytest.fail("Integration URL must use PostgreSQL")
     if os.environ.get("DATABASE_URL") == URL or os.environ.get("DOMAININTEL_DATABASE_URL") == URL:
         pytest.fail("Refusing URL also configured as the application's default database")
+    from urllib.parse import urlparse
+    if urlparse(URL).hostname not in {"localhost", "127.0.0.1", "::1"}:
+        pytest.fail("Refusing non-local PostgreSQL endpoint; use a local disposable database")
     with psycopg.connect(URL) as conn:
         identity = conn.execute("SELECT current_database(), current_setting('server_version_num')").fetchone()
         database_name, version_num = identity
@@ -56,6 +59,12 @@ def postgres_app():
         required = {"id", "github_id", "username", "email", "avatar_url", "password_hash", "email_verified", "created_at", "last_login_at"}
         if not required.issubset(users_columns):
             pytest.fail("User schema migrations did not create the columns required by native auth")
+        fk = conn.execute("SELECT ccu.table_name, ccu.column_name FROM information_schema.table_constraints tc JOIN information_schema.constraint_column_usage ccu ON tc.constraint_name=ccu.constraint_name AND tc.constraint_schema=ccu.constraint_schema WHERE tc.constraint_type='FOREIGN KEY' AND tc.table_schema='public' AND tc.table_name='investigations' AND tc.constraint_name LIKE '%user_id%'").fetchone()
+        if fk != ("users", "id"):
+            pytest.fail("Investigations user_id foreign key must reference users(id)")
+        index = conn.execute("SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='investigations' AND indexname='investigations_user_created_idx'").fetchone()
+        if not index:
+            pytest.fail("Expected investigation owner/date index was not created")
         if conn.execute("SELECT data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='investigations' AND column_name='results'").fetchone() != ("jsonb",):
             pytest.fail("Investigation results column must be PostgreSQL JSONB")
 
