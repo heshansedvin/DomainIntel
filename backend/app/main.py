@@ -1,10 +1,7 @@
-from fastapi import FastAPI, Depends, Cookie, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status
 from psycopg import OperationalError
-from typing import Any
 import json
-from datetime import datetime, timezone
 from .auth import _db
-from psycopg import OperationalError
 from pydantic import BaseModel, field_validator
 from fastapi.middleware.cors import CORSMiddleware
 import re
@@ -94,8 +91,10 @@ def delete_investigation(investigation_id: int, user: dict = Depends(current_use
     try:
         with _db() as conn:
             row = conn.execute("DELETE FROM investigations WHERE id=%s AND user_id=%s RETURNING id", (investigation_id, user["id"])).fetchone()
+    except OperationalError as exc:
+        raise HTTPException(status_code=503, detail="Investigation database unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Investigation storage unavailable") from exc
+        raise HTTPException(status_code=503, detail="Investigation storage operation failed") from exc
     if row is None:
         raise HTTPException(status_code=404, detail="Investigation not found")
     return None
