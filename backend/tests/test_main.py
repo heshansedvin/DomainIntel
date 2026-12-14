@@ -52,3 +52,19 @@ def test_missing_session_rejected_before_database_access(monkeypatch):
 def test_reject_invalid_domain():
     response = client.post('/api/v1/investigations', json={'domain': 'localhost'})
     assert response.status_code in (401, 422)
+
+
+def test_database_outage_is_not_reported_as_invalid_session(monkeypatch):
+    from app import auth
+
+    def unavailable():
+        raise RuntimeError("database connection unavailable")
+
+    monkeypatch.setattr(auth, "_db", unavailable)
+    response = client.post(
+        '/api/v1/investigations',
+        json={'domain': 'example.com'},
+        cookies={auth.SESSION_COOKIE: 'syntactically-valid-session-token'},
+    )
+    assert response.status_code == 503
+    assert response.json()['detail'] == 'Authentication database unavailable'
