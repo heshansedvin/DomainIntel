@@ -16,6 +16,38 @@ def test_health():
 def test_investigation_requires_authentication():
     response = client.post('/api/v1/investigations', json={'domain': 'Example.COM'})
     assert response.status_code == 401
+    assert response.json()['detail'] == 'Authentication required'
+
+
+def test_investigation_rejects_invalid_or_expired_session(monkeypatch):
+    from contextlib import contextmanager
+    from app import auth
+
+    class FakeConnection:
+        def execute(self, query, params):
+            assert 'expires_at > now()' in query
+            return self
+
+        def fetchone(self):
+            return None
+
+    @contextmanager
+    def fake_db():
+        yield FakeConnection()
+
+    monkeypatch.setattr(auth, '_db', fake_db)
+    response = client.post('/api/v1/investigations', json={'domain': 'Example.COM'}, cookies={auth.SESSION_COOKIE: 'invalid-or-expired'})
+    assert response.status_code == 401
+    assert response.json()['detail'] == 'Session expired'
+
+
+def test_missing_session_rejected_before_database_access(monkeypatch):
+    from app import auth
+
+    monkeypatch.setattr(auth, '_db', lambda: (_ for _ in ()).throw(AssertionError('database must not be queried without a session')))
+    response = client.post('/api/v1/investigations', json={'domain': 'Example.COM'})
+    assert response.status_code == 401
+    assert response.json()['detail'] == 'Authentication required'
 
 def test_reject_invalid_domain():
     response = client.post('/api/v1/investigations', json={'domain': 'localhost'})
