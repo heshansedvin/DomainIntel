@@ -47,13 +47,10 @@ def setup(monkeypatch):
     FakeDB.records = {}; FakeDB.next_id = 1
     monkeypatch.setattr(auth, '_db', lambda: FakeDB(1))
     monkeypatch.setattr('app.main._db', lambda: FakeDB(1))
-
     app.dependency_overrides[REAL_CURRENT_USER] = lambda: {"id": 1}
     return client
 
 
-def teardown_function():
-    app.dependency_overrides.clear()
 
 def test_owned_investigation_create_list_get_delete_and_isolation(monkeypatch):
     c = setup(monkeypatch)
