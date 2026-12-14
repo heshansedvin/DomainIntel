@@ -13285,5 +13285,159 @@
     "tool_call_id": "call_e03e5542ee7e41d9adb38ddc78ab8098",
     "name": "multi_replace_file_content",
     "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_2bde5a6d98c644e4b6cfc27b12ffcda2",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/app/main.py\",\"filePath\":\"backend/app/main.py\",\"TargetContent\":\"        with _db() as conn:\\n            row = conn.execute(\\\"DELETE FROM investigations WHERE id=%s AND user_id=%s RETURNING id\\\", (investigation_id, user[\\\"id\\\"])).fetchone()\\n    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\",\"ReplacementContent\":\"        with _db() as conn:\\n            row = conn.execute(\\\"DELETE FROM investigations WHERE id=%s AND user_id=%s RETURNING id\\\", (investigation_id, user[\\\"id\\\"])).fetchone()\\n    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\",\"AllowMultiple\":false,\"StartLine\":85,\"EndLine\":100}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_2bde5a6d98c644e4b6cfc27b12ffcda2",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_83b281ab063f485389baa754f5ccb35e",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_investigations.py\",\"filePath\":\"backend/tests/test_investigations.py\",\"TargetContent\":\"def setup(monkeypatch):\\n    # Ensure overrides from another test cannot leak into this test.\\n    app.dependency_overrides.clear()\\n    FakeDB.records = {}; FakeDB.next_id = 1\\n    monkeypatch.setattr(auth, '_db', lambda: FakeDB(1))\\n    monkeypatch.setattr('app.main._db', lambda: FakeDB(1))\\n\",\"ReplacementContent\":\"def setup(monkeypatch):\\n    # Ensure overrides from another test cannot leak into this test.\\n    app.dependency_overrides.clear()\\n    FakeDB.records = {}; FakeDB.next_id = 1\\n    monkeypatch.setattr(auth, '_db', lambda: FakeDB(1))\\n    monkeypatch.setattr('app.main._db', lambda: FakeDB(1))\\n    app.dependency_overrides[REAL_CURRENT_USER] = lambda: {\\\"id\\\": 1}\\n    return client\\n\\n\\ndef teardown_function():\\n    app.dependency_overrides.clear()\\n\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":55}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_83b281ab063f485389baa754f5ccb35e",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_investigations.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_251840cc369d4568ba2704d20b581b82",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\": \"7f214dff-e00f-4b22-9e9e-c264928cedd1\", \"query\": \"\", \"chunkNumber\": 0, \"recentMessageCount\": 5}"
+        }
+      },
+      {
+        "id": "call_4e32c2e7d9a6438181755b7a4fcb9109",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\": \"backend/app/main.py\", \"filePath\": \"backend/app/main.py\", \"TargetContent\": \"    except OperationalError as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation database unavailable\\\") from exc\\n    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage operation failed\\\") from exc\", \"ReplacementContent\": \"    except Exception as exc:\\n        raise HTTPException(status_code=503, detail=\\\"Investigation storage unavailable\\\") from exc\", \"AllowMultiple\": true, \"StartLine\": 50, \"EndLine\": 100}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_251840cc369d4568ba2704d20b581b82",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_4e32c2e7d9a6438181755b7a4fcb9109",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_7304949df1544bfebf5434d7cb733edc",
+        "type": "function",
+        "function": {
+          "name": "multi_replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/app/main.py\",\"ReplacementChunks\":[{\"TargetContent\":\"import json\\nfrom psycopg import OperationalError\\nfrom .auth import _db\\n\",\"ReplacementContent\":\"import json\\nfrom .auth import _db\\n\",\"StartLine\":1,\"EndLine\":7,\"AllowMultiple\":false}]}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_7304949df1544bfebf5434d7cb733edc",
+    "name": "multi_replace_file_content",
+    "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_437e78045b3d46fca341c505cbfdd5c2",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_investigations.py\",\"filePath\":\"backend/tests/test_investigations.py\",\"TargetContent\":\"def setup(monkeypatch):\\n    # Ensure overrides from another test cannot leak into this test.\\n    app.dependency_overrides.clear()\\n    FakeDB.records = {}; FakeDB.next_id = 1\\n    monkeypatch.setattr(auth, '_db', lambda: FakeDB(1))\\n    monkeypatch.setattr('app.main._db', lambda: FakeDB(1))\\n\",\"ReplacementContent\":\"def setup(monkeypatch):\\n    # Ensure overrides from another test cannot leak into this test.\\n    app.dependency_overrides.clear()\\n    FakeDB.records = {}; FakeDB.next_id = 1\\n    monkeypatch.setattr(auth, '_db', lambda: FakeDB(1))\\n    monkeypatch.setattr('app.main._db', lambda: FakeDB(1))\\n    app.dependency_overrides[REAL_CURRENT_USER] = lambda: {\\\"id\\\": 1}\\n    return client\\n\\n\\ndef teardown_function():\\n    app.dependency_overrides.clear()\\n\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":55}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_437e78045b3d46fca341c505cbfdd5c2",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_investigations.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_1423aa92d81e4408afd5a0489911b4ff",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_investigations.py\",\"filePath\":\"backend/tests/test_investigations.py\",\"TargetContent\":\"    app.dependency_overrides[REAL_CURRENT_USER] = lambda: {\\\"id\\\": 1}\\n    return client\\n\\n\\ndef teardown_function():\\n    app.dependency_overrides.clear()\\n\\n\\ndef test_owned_investigation_create_list_get_delete_and_isolation(monkeypatch):\\n\",\"ReplacementContent\":\"    app.dependency_overrides[REAL_CURRENT_USER] = lambda: {\\\"id\\\": 1}\\n    return client\\n\\n\\ndef teardown_function():\\n    app.dependency_overrides.clear()\\n\\n\\ndef test_owned_investigation_create_list_get_delete_and_isolation(monkeypatch):\\n\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":70}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_1423aa92d81e4408afd5a0489911b4ff",
+    "name": "replace_file_content",
+    "content": "Error: TargetContent was not found in backend/tests/test_investigations.py. Please inspect the file with read_file first to ensure the exact matching lines are specified."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_0a18fa8b3d374a0c98a8ae1b365acdd0",
+        "type": "function",
+        "function": {
+          "name": "batch_search",
+          "arguments": "{\"Queries\":[{\"query\":\"TestClient\",\"SearchPath\":\"backend/tests\",\"CaseInsensitive\":false},{\"query\":\"test_native\",\"SearchPath\":\"backend\",\"CaseInsensitive\":false},{\"query\":\"def test_\",\"SearchPath\":\"backend/tests\",\"CaseInsensitive\":false}],\"SearchPath\":\"backend\",\"CaseInsensitive\":false}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_0a18fa8b3d374a0c98a8ae1b365acdd0",
+    "name": "batch_search",
+    "content": "--- TestClient ---\ntest_investigations.py:6:from fastapi.testclient import TestClient\ntest_investigations.py:13:client = TestClient(app)\ntest_main.py:6:from fastapi.testclient import TestClient\ntest_main.py:9:client = TestClient(app)\n\n--- test_native ---\nNo matches found.\n\n--- def test_ ---\ntest_investigations.py:67:def test_owned_investigation_create_list_get_delete_and_isolation(monkeypatch):\ntest_main.py:11:def test_health():\ntest_main.py:16:def test_investigation_requires_authentication():\ntest_main.py:22:def test_investigation_rejects_invalid_or_expired_session(monkeypatch):\ntest_main.py:44:def test_missing_session_rejected_before_database_access(monkeypatch):\ntest_main.py:52:def test_reject_invalid_domain():"
   }
 ]
