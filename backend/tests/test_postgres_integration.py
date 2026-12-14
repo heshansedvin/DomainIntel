@@ -14,14 +14,17 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 URL = os.environ.get("DOMAININTEL_TEST_DATABASE_URL", "").strip()
+RUN_POSTGRES = os.environ.get("DOMAININTEL_RUN_POSTGRES_TESTS") == "1" and bool(URL)
 pytestmark = pytest.mark.skipif(
-    os.environ.get("DOMAININTEL_RUN_POSTGRES_TESTS") != "1" or not URL,
+    not RUN_POSTGRES,
     reason="Set DOMAININTEL_RUN_POSTGRES_TESTS=1 and DOMAININTEL_TEST_DATABASE_URL for disposable PostgreSQL",
 )
 
 
 @pytest.fixture(scope="module")
 def postgres_app():
+    if not RUN_POSTGRES:
+        pytest.skip("Opt-in PostgreSQL checks disabled")
     import psycopg
     from fastapi.testclient import TestClient
     from app import auth
@@ -80,16 +83,22 @@ def test_postgres_auth_and_investigation_lifecycle_persists_between_connections(
     fetched = client.get(f"/api/v1/investigations/{investigation_id}")
     assert fetched.status_code == 200 and fetched.json()["domain"] == "example.com"
     with psycopg.connect(URL) as conn:
-        assert conn.execute("SELECT user_id,domain FROM investigations WHERE id=%s", (investigation_id,)).fetchone()[1] == "example.com"
+        row = conn.execute("SELECT user_id,domain FROM investigations WHERE id=%s", (investigation_id,)).fetchone()
+        assert row and row[1] == "example.com"
 
     original_cookie = client.cookies.get("domainintel_session")
     other = client.post("/api/v1/auth/register", json={
         "email": "other-integration@example.invalid", "username": "pgintegration2", "password": "Integration-Test-Password-456"
     })
     assert other.status_code == 201, other.text
+    other_cookie = client.cookies.get("domainintel_session")
     assert client.get(f"/api/v1/investigations/{investigation_id}").status_code == 404
     client.cookies.set("domainintel_session", original_cookie)
     assert client.get(f"/api/v1/investigations/{investigation_id}").status_code == 200
+    client.cookies.set("domainintel_session", other_cookie)
     assert client.delete(f"/api/v1/investigations/{investigation_id}").status_code == 404
+    client.cookies.set("domainintel_session", original_cookie)
     assert client.delete(f"/api/v1/investigations/{investigation_id}").status_code == 204
+    with psycopg.connect(URL) as conn:
+        assert conn.execute("SELECT id FROM investigations WHERE id=%s", (investigation_id,)).fetchone() is None
     assert client.get(f"/api/v1/investigations/{investigation_id}").status_code == 404
