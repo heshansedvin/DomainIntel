@@ -51,6 +51,18 @@ def setup(monkeypatch):
     return client
 
 
+def teardown_function():
+    app.dependency_overrides.clear()
+    app.dependency_overrides[REAL_CURRENT_USER] = lambda: {"id": 1}
+    return client
+
+
+def teardown_function():
+    app.dependency_overrides.clear()
+    app.dependency_overrides[REAL_CURRENT_USER] = lambda: {"id": 1}
+    return client
+
+
 
 def test_owned_investigation_create_list_get_delete_and_isolation(monkeypatch):
     c = setup(monkeypatch)
