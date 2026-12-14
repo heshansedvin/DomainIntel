@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, status
 import json
+from psycopg import OperationalError
 from .auth import _db
 from pydantic import BaseModel, field_validator
 from fastapi.middleware.cors import CORSMiddleware
@@ -52,8 +53,10 @@ def create_investigation(request: InvestigationCreate, user: dict = Depends(curr
             row = conn.execute("""INSERT INTO investigations (user_id, domain, status, collection, results)
                 VALUES (%s, %s, %s, %s, %s::jsonb) RETURNING id,domain,status,collection,results,created_at""",
                 (user["id"], request.domain, result["status"], result["collection"], json.dumps(result))).fetchone()
+    except OperationalError as exc:
+        raise HTTPException(status_code=503, detail="Investigation database unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Investigation storage unavailable") from exc
+        raise HTTPException(status_code=503, detail="Investigation storage operation failed") from exc
     return _investigation_payload(row)
 
 
