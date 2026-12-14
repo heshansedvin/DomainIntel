@@ -53,10 +53,8 @@ def create_investigation(request: InvestigationCreate, user: dict = Depends(curr
             row = conn.execute("""INSERT INTO investigations (user_id, domain, status, collection, results)
                 VALUES (%s, %s, %s, %s, %s::jsonb) RETURNING id,domain,status,collection,results,created_at""",
                 (user["id"], request.domain, result["status"], result["collection"], json.dumps(result))).fetchone()
-    except OperationalError as exc:
-        raise HTTPException(status_code=503, detail="Investigation database unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Investigation storage operation failed") from exc
+        raise HTTPException(status_code=503, detail="Investigation storage unavailable") from exc
     return _investigation_payload(row)
 
 
