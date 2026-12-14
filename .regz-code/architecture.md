@@ -20,6 +20,7 @@ DomainIntel
 │   │   └── 002_native_auth.sql
 │   ├── tests
 │   │   ├── __pycache__
+│   │   │   ├── test_main.cpython-312-pytest-8.3.4.pyc
 │   │   │   └── test_main.cpython-312-pytest-8.4.2.pyc
 │   │   └── test_main.py
 │   └── requirements.txt
