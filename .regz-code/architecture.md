@@ -23,7 +23,8 @@ DomainIntel
 │   │   ├── __pycache__
 │   │   │   ├── test_investigations.cpython-312-pytest-8.3.4.pyc
 │   │   │   ├── test_main.cpython-312-pytest-8.3.4.pyc
-│   │   │   └── test_main.cpython-312-pytest-8.4.2.pyc
+│   │   │   ├── test_main.cpython-312-pytest-8.4.2.pyc
+│   │   │   └── test_postgres_integration.cpython-312-pytest-8.3.4.pyc
 │   │   ├── test_investigations.py
 │   │   ├── test_main.py
 │   │   └── test_postgres_integration.py
