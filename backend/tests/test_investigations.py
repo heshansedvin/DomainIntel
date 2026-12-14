@@ -1,5 +1,4 @@
 import sys
-from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -10,10 +9,6 @@ from app import auth
 from app.auth import current_user
 
 REAL_CURRENT_USER = current_user
-
-@app.on_event('startup')
-def _unused():
-    pass
 
 client = TestClient(app)
 
@@ -52,8 +47,13 @@ def setup(monkeypatch):
     FakeDB.records = {}; FakeDB.next_id = 1
     monkeypatch.setattr(auth, '_db', lambda: FakeDB(1))
     monkeypatch.setattr('app.main._db', lambda: FakeDB(1))
+
     app.dependency_overrides[REAL_CURRENT_USER] = lambda: {"id": 1}
     return client
+
+
+def teardown_function():
+    app.dependency_overrides.clear()
 
 def test_owned_investigation_create_list_get_delete_and_isolation(monkeypatch):
     c = setup(monkeypatch)
@@ -70,4 +70,3 @@ def test_owned_investigation_create_list_get_delete_and_isolation(monkeypatch):
     assert c.get(f'/api/v1/investigations/{iid}').json() == item
     assert c.delete(f'/api/v1/investigations/{iid}').status_code == 204
     assert c.get(f'/api/v1/investigations/{iid}').status_code == 404
-    app.dependency_overrides.clear()
