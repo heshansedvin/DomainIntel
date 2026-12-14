@@ -291,8 +291,11 @@ async def github_callback(code: str = Query(...), state: str = Query(...), domai
 def current_user(session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE)):
     if not session_token:
         raise HTTPException(status_code=401, detail="Authentication required")
+    # Keep dependency setup failures distinct from authentication failures. Connection
+    # construction itself may raise (for example, absent DB URL or driver error).
     try:
-        with _db() as conn:
+        connection = _db()
+        with connection as conn:
             row = conn.execute("""SELECT u.id,u.github_id,u.username,u.email,u.avatar_url FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.session_token_hash=%s AND s.expires_at > now()""", (_hash(session_token),)).fetchone()
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Authentication database unavailable") from exc
