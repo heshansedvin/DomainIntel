@@ -1,6 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException, status
 import json
-from psycopg import OperationalError
 from .auth import _db
 from pydantic import BaseModel, field_validator
 from fastapi.middleware.cors import CORSMiddleware
@@ -53,10 +52,8 @@ def create_investigation(request: InvestigationCreate, user: dict = Depends(curr
             row = conn.execute("""INSERT INTO investigations (user_id, domain, status, collection, results)
                 VALUES (%s, %s, %s, %s, %s::jsonb) RETURNING id,domain,status,collection,results,created_at""",
                 (user["id"], request.domain, result["status"], result["collection"], json.dumps(result))).fetchone()
-    except OperationalError as exc:
-        raise HTTPException(status_code=503, detail="Investigation database unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Investigation storage operation failed") from exc
+        raise HTTPException(status_code=503, detail="Investigation storage unavailable") from exc
     return _investigation_payload(row)
 
 
@@ -65,10 +62,8 @@ def list_investigations(user: dict = Depends(current_user)):
     try:
         with _db() as conn:
             rows = conn.execute("SELECT id,domain,status,collection,results,created_at FROM investigations WHERE user_id=%s ORDER BY created_at DESC,id DESC", (user["id"],)).fetchall()
-    except OperationalError as exc:
-        raise HTTPException(status_code=503, detail="Investigation database unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Investigation storage operation failed") from exc
+        raise HTTPException(status_code=503, detail="Investigation storage unavailable") from exc
     return [_investigation_payload(row) for row in rows]
 
 
@@ -77,10 +72,8 @@ def get_investigation(investigation_id: int, user: dict = Depends(current_user))
     try:
         with _db() as conn:
             row = conn.execute("SELECT id,domain,status,collection,results,created_at FROM investigations WHERE id=%s AND user_id=%s", (investigation_id, user["id"])).fetchone()
-    except OperationalError as exc:
-        raise HTTPException(status_code=503, detail="Investigation database unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Investigation storage operation failed") from exc
+        raise HTTPException(status_code=503, detail="Investigation storage unavailable") from exc
     if row is None:
         raise HTTPException(status_code=404, detail="Investigation not found")
     return _investigation_payload(row)
@@ -91,10 +84,8 @@ def delete_investigation(investigation_id: int, user: dict = Depends(current_use
     try:
         with _db() as conn:
             row = conn.execute("DELETE FROM investigations WHERE id=%s AND user_id=%s RETURNING id", (investigation_id, user["id"])).fetchone()
-    except OperationalError as exc:
-        raise HTTPException(status_code=503, detail="Investigation database unavailable") from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Investigation storage operation failed") from exc
+        raise HTTPException(status_code=503, detail="Investigation storage unavailable") from exc
     if row is None:
         raise HTTPException(status_code=404, detail="Investigation not found")
     return None
