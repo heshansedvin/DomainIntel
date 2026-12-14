@@ -14387,5 +14387,205 @@
     "tool_call_id": "call_849a94529426454ba6e2042e2a4ec064",
     "name": "multi_replace_file_content",
     "content": "File successfully written to backend/app/main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_dbf959438114449db7103a0fc2b0e642",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_main.py\",\"filePath\":\"backend/tests/test_main.py\",\"TargetContent\":\"def test_reject_invalid_domain():\\n    response = client.post('/api/v1/investigations', json={'domain': 'localhost'})\\n    assert response.status_code in (401, 422)\\n\",\"ReplacementContent\":\"def test_reject_invalid_domain():\\n    response = client.post('/api/v1/investigations', json={'domain': 'localhost'})\\n    assert response.status_code in (401, 422)\\n\\n\\ndef test_database_outage_is_not_reported_as_invalid_session(monkeypatch):\\n    from app import auth\\n\\n    def unavailable():\\n        raise RuntimeError(\\\"database connection unavailable\\\")\\n\\n    monkeypatch.setattr(auth, \\\"_db\\\", unavailable)\\n    response = client.post(\\n        '/api/v1/investigations',\\n        json={'domain': 'example.com'},\\n        cookies={auth.SESSION_COOKIE: 'syntactically-valid-session-token'},\\n    )\\n    assert response.status_code == 503\\n    assert response.json()['detail'] == 'Authentication database unavailable'\\n\",\"AllowMultiple\":false,\"StartLine\":48,\"EndLine\":56}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_dbf959438114449db7103a0fc2b0e642",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_c973f37010ba4e72a62ab2caed474ef3",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    migrations = sorted(migration_dir.glob(\\\"*.sql\\\"))\",\"ReplacementContent\":\"    migrations = sorted(migration_dir.glob(\\\"*.sql\\\"))\",\"AllowMultiple\":false,\"StartLine\":35,\"EndLine\":45}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_c973f37010ba4e72a62ab2caed474ef3",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_3d8d15497f07470db53c296ffe1318c7",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"def test_postgres_auth_and_investigation_lifecycle_persists_between_connections(postgres_app):\",\"ReplacementContent\":\"def test_postgres_auth_and_investigation_lifecycle_persists_between_connections(postgres_app):\",\"AllowMultiple\":false,\"StartLine\":60,\"EndLine\":68}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_3d8d15497f07470db53c296ffe1318c7",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_58cfc89c50654cdfbeaeab843a546ce1",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_main.py\",\"filePath\":\"backend/tests/test_main.py\",\"TargetContent\":\"def test_database_outage_is_not_reported_as_invalid_session(monkeypatch):\\n    from app import auth\\n\\n    def unavailable():\\n        raise RuntimeError(\\\"database connection unavailable\\\")\\n\\n    monkeypatch.setattr(auth, \\\"_db\\\", unavailable)\\n    response = client.post(\\n        '/api/v1/investigations',\\n        json={'domain': 'example.com'},\\n        cookies={auth.SESSION_COOKIE: 'syntactically-valid-session-token'},\\n    )\\n    assert response.status_code == 503\\n    assert response.json()['detail'] == 'Authentication database unavailable'\\n\",\"ReplacementContent\":\"def test_database_outage_is_not_reported_as_invalid_session(monkeypatch):\\n    from app import auth\\n\\n    def unavailable():\\n        raise RuntimeError(\\\"database connection unavailable\\\")\\n\\n    monkeypatch.setattr(auth, \\\"_db\\\", unavailable)\\n    response = client.post(\\n        '/api/v1/investigations',\\n        json={'domain': 'example.com'},\\n        cookies={auth.SESSION_COOKIE: 'syntactically-valid-session-token'},\\n    )\\n    assert response.status_code == 503\\n    assert response.json()['detail'] == 'Authentication database unavailable'\\n\",\"AllowMultiple\":false,\"StartLine\":54,\"EndLine\":85}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_58cfc89c50654cdfbeaeab843a546ce1",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_main.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_51d16a4c9e024ee2b92bf0534f1fe82c",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"test auth file\",\"chunkNumber\":1,\"recentMessageCount\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_51d16a4c9e024ee2b92bf0534f1fe82c",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_f1426db1165a467daddf658bec06623c",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    monkeypatch.setenv(\\\"SESSION_SECRET\\\", \\\"postgres-integration-test-only-secret\\\")\\n    monkeypatch.setattr(auth, \\\"_db\\\", lambda: psycopg.connect(URL))\",\"ReplacementContent\":\"    monkeypatch.setenv(\\\"SESSION_SECRET\\\", \\\"postgres-integration-test-only-secret\\\")\\n    monkeypatch.setenv(\\\"SMTP_HOST\\\", \\\"\\\")\\n    monkeypatch.setenv(\\\"SMTP_FROM\\\", \\\"\\\")\\n    monkeypatch.setattr(auth, \\\"_db\\\", lambda: psycopg.connect(URL))\",\"AllowMultiple\":false,\"StartLine\":47,\"EndLine\":58}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_f1426db1165a467daddf658bec06623c",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_1c6c239b76c74c4daeb2e44a26acb19f",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"5/5\",\"chunkNumber\":0,\"recentMessageCount\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_1c6c239b76c74c4daeb2e44a26acb19f",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_60e7ac012f844c52b73612e9d3410a1d",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"6/6\",\"chunkNumber\":0,\"recentMessageCount\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_60e7ac012f844c52b73612e9d3410a1d",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_2c79330f301441879876e9edf909b200",
+        "type": "function",
+        "function": {
+          "name": "replace_file_content",
+          "arguments": "{\"TargetFile\":\"backend/tests/test_postgres_integration.py\",\"filePath\":\"backend/tests/test_postgres_integration.py\",\"TargetContent\":\"    with psycopg.connect(URL) as conn:\\n        for migration in migrations:\\n            conn.execute(migration.read_text(encoding=\\\"utf-8\\\"))\",\"ReplacementContent\":\"    with psycopg.connect(URL) as conn:\\n        for migration in migrations:\\n            conn.execute(migration.read_text(encoding=\\\"utf-8\\\"))\\n    with psycopg.connect(URL) as conn:\\n        users_columns = {row[0] for row in conn.execute(\\\"SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='users'\\\").fetchall()}\\n        required = {\\\"id\\\", \\\"github_id\\\", \\\"username\\\", \\\"email\\\", \\\"avatar_url\\\", \\\"password_hash\\\", \\\"email_verified\\\", \\\"created_at\\\", \\\"last_login_at\\\"}\\n        if not required.issubset(users_columns):\\n            pytest.fail(\\\"User schema migrations did not create the columns required by native auth\\\")\\n        if conn.execute(\\\"SELECT data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='investigations' AND column_name='results'\\\").fetchone() != (\\\"jsonb\\\",):\\n            pytest.fail(\\\"Investigation results column must be PostgreSQL JSONB\\\")\",\"AllowMultiple\":false,\"StartLine\":39,\"EndLine\":58}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_2c79330f301441879876e9edf909b200",
+    "name": "replace_file_content",
+    "content": "File successfully written to backend/tests/test_postgres_integration.py"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_ebcf4c356d834a22b9f325cc22b98b33",
+        "type": "function",
+        "function": {
+          "name": "read_old_memory",
+          "arguments": "{\"threadId\":\"7f214dff-e00f-4b22-9e9e-c264928cedd1\",\"query\":\"authentication\",\"chunkNumber\":0,\"recentMessageCount\":5}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_ebcf4c356d834a22b9f325cc22b98b33",
+    "name": "read_old_memory",
+    "content": "Use recentMessageCount by itself with threadId; omit query and chunkNumber."
   }
 ]
